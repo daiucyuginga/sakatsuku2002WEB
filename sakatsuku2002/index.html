@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="サカつく2002 全52留学先・海外キャンプの能力補正、費用、必要技術・理解、相性タイプ、成長ロジックをまとめた検索・比較データベース。">
+<meta property="og:title" content="サカつく2002 全52留学先・海外キャンプマスターDB">
+<meta property="og:description" content="全52留学先・海外キャンプの能力補正、費用、必要条件、相性、成長ロジックを検索・比較できるデータベース。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚽</text></svg>">
+<title>サカつく2002 全52留学先・海外キャンプマスターDB</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --border: #dce2ea;
+    --text: #1e293b;
+    --muted: #64748b;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --row-hover: #f8fafc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Yu Gothic UI", "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    font-size: 14px;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: #fff;
+    padding: 18px 24px 0;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+  }
+  .header-inner { max-width: 1480px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
+  .subtitle { margin: 0 0 14px; font-size: 12px; color: #cbd5e1; }
+  .tabs { display: flex; gap: 6px; }
+  .tab-btn {
+    border: none;
+    background: rgba(255,255,255,0.12);
+    color: #e2e8f0;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s, color 0.15s;
+  }
+  .tab-btn:hover { background: rgba(255,255,255,0.22); }
+  .tab-btn.active { background: var(--bg); color: var(--accent); }
+  main { max-width: 1480px; margin: 18px auto 40px; padding: 0 16px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  .ctrl-group { display: flex; flex-direction: column; gap: 4px; }
+  .ctrl-group label { font-size: 11px; font-weight: 700; color: var(--muted); }
+  input[type="text"], select {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+  }
+  input[type="text"] { min-width: 220px; }
+  .btn-small {
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-small:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .count-badge { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px 0; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+  th { background: #f8fafc; font-weight: 700; font-size: 12px; color: #334155; white-space: nowrap; user-select: none; }
+  th.sortable { cursor: pointer; }
+  th.sortable:hover { background: #eef2f7; color: var(--accent); }
+  th.sort-asc::after { content: " ▲"; font-size: 10px; color: var(--accent); }
+  th.sort-desc::after { content: " ▼"; font-size: 10px; color: var(--accent); }
+  tr.club-row { cursor: pointer; transition: background 0.1s; }
+  tr.club-row:hover { background: var(--row-hover); }
+  tr.club-row.expanded { background: var(--accent-soft); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .center { text-align: center; white-space: nowrap; }
+  .club-title { font-weight: 700; color: #0f172a; white-space: nowrap; }
+  .camp-sub { font-size: 11px; color: var(--muted); }
+  .badge-list { display: flex; flex-wrap: wrap; gap: 4px; }
+  .badge { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .hm-5  { background: #0f766e; color: #ffffff; }
+  .hm-4  { background: #0d9488; color: #ffffff; }
+  .hm-3  { background: #2dd4bf; color: #0f172a; }
+  .hm-2  { background: #99f6e4; color: #0f172a; }
+  .hm-1  { background: #dcfce7; color: #166534; }
+  .hm-0  { background: #f1f5f9; color: #64748b; }
+  .hm-m1 { background: #ffedd5; color: #9a3412; }
+  .hm-m2 { background: #fed7aa; color: #9a3412; }
+  .hm-m3 { background: #fca5a5; color: #7f1d1d; }
+  .hm-m4 { background: #dc2626; color: #ffffff; }
+  .th-pot { background: #dbeafe !important; color: #1e40af !important; border-bottom: 2px solid #2563eb; }
+  .th-cur { background: #fef3c7 !important; color: #92400e !important; border-bottom: 2px solid #d97706; }
+  .td-pot { background: #f8fbff; }
+  .td-cur { background: #fffdf7; }
+  .wt-badge {
+    display: inline-block;
+    min-width: 28px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .wt-pot-hi  { background: #1d4ed8; color: #ffffff; box-shadow: 0 1px 2px rgba(29,78,216,0.28); }
+  .wt-pot-mid { background: #dbeafe; color: #1e40af; }
+  .wt-pot-lo  { background: #f1f5f9; color: #475569; font-weight: 600; }
+  .wt-cur-hi  { background: #b45309; color: #ffffff; box-shadow: 0 1px 2px rgba(180,83,9,0.28); }
+  .wt-cur-mid { background: #fef3c7; color: #92400e; }
+  .wt-cur-lo  { background: #f1f5f9; color: #475569; font-weight: 600; }
+  .ps-tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #eef2ff;
+    color: #3730a3;
+    white-space: nowrap;
+  }
+  .guide-table { width: auto; min-width: 520px; margin: 10px 0 14px; border: 1px solid var(--border); }
+  .guide-table th, .guide-table td { border: 1px solid var(--border); }
+  .detail-row td { background: #f8fafc; padding: 14px 16px; }
+  .detail-desc {
+    background: #fff;
+    border-left: 4px solid var(--accent);
+    padding: 10px 12px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .camp-banner {
+    background: #ecfeff;
+    border-left: 4px solid #0891b2;
+    padding: 8px 12px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    font-size: 12px;
+  }
+  .cat-block { margin-bottom: 12px; }
+  .cat-title { font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 6px; border-bottom: 1px dashed var(--border); padding-bottom: 2px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+  .stat-cell { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; border-radius: 5px; font-size: 12px; font-weight: 600; }
+  .compare-top { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 800px) { .compare-top { grid-template-columns: 1fr; } }
+  .compare-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+  .compare-box select { width: 100%; font-weight: 700; margin-bottom: 8px; }
+  .spec-mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 12px; margin-bottom: 8px; }
+  .spec-mini div { background: #fff; padding: 5px 8px; border-radius: 5px; border: 1px solid var(--border); }
+  .spec-mini span { display: block; font-size: 10px; color: var(--muted); }
+  .diff-pos { color: #0f766e; font-weight: 700; }
+  .diff-neg { color: #dc2626; font-weight: 700; }
+  .diff-zero { color: #94a3b8; }
+  .pot-est { font-size: 0.88em; font-weight: 600; opacity: 0.9; margin-left: 2px; }
+  .guide-h2 { font-size: 16px; margin: 16px 0 8px; color: #0f172a; border-left: 4px solid var(--accent); padding-left: 8px; }
+  .formula-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; font-family: Consolas, monospace; font-size: 13px; margin: 8px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <h1>サカつく2002 全52留学先・海外キャンプマスターデータベース</h1>
+    <p class="subtitle">全52クラブの留学・キャンプ詳細データ ｜ 行クリックで全52能力ヒートマップ＆キャンプ詳細を展開</p>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="list">一覧＆検索</button>
+      <button class="tab-btn" data-tab="compare">2クラブ比較</button>
+      <button class="tab-btn" data-tab="guide">留学・キャンプの仕組み</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="tab-list" class="panel active">
+    <div class="card">
+      <div class="controls">
+        <div class="ctrl-group">
+          <label for="searchInput">キーワード検索（クラブ名・スタイル・説明文）</label>
+          <input type="text" id="searchInput" placeholder="例: ヤウンデ / ラゴス / GK / 潜在">
+        </div>
+        <div class="ctrl-group">
+          <label for="potFilter">留学 潜在重視フィルタ</label>
+          <select id="potFilter">
+            <option value="0">すべて表示</option>
+            <option value="8">潜在重視 8以上</option>
+            <option value="10">潜在重視 10のみ</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <label for="focusStat">注目能力ピックアップ（専用列＋降順）</label>
+          <select id="focusStat">
+            <option value="-1">（指定なし）</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <label for="periodSel">()内 潜在換算期間</label>
+          <select id="periodSel">
+            <option value="2y">留学 2年 (×1.00)</option>
+            <option value="1y">留学 1年</option>
+            <option value="6m">留学 半年</option>
+            <option value="camp">キャンプ</option>
+          </select>
+        </div>
+        <div class="ctrl-group">
+          <button class="btn-small" id="resetFilters" style="padding:8px 12px;">リセット</button>
+        </div>
+        <div class="count-badge" id="countBadge">52 / 52 件</div>
+      </div>
+    </div>
+
+    <div class="card table-wrap">
+      <table id="clubTable">
+        <thead>
+          <tr>
+            <th class="sortable center" data-key="no">No</th>
+            <th class="sortable" data-key="name">留学先名</th>
+            <th class="sortable center th-pot" data-key="potWt">潜在</th>
+            <th class="sortable center th-cur" data-key="curWt">現在</th>
+            <th class="sortable center" data-key="psId">スタイル(仮)</th>
+            <th class="sortable center" data-key="reqTech">必要技</th>
+            <th class="sortable center" data-key="reqIntel">必要理</th>
+            <th class="sortable num" data-key="cost6m">半年費用</th>
+            <th class="sortable num" data-key="cost2y">2年費用</th>
+            <th class="sortable num" data-key="rate6m">半年倍率</th>
+            <th class="sortable num" data-key="rate1y">1年倍率</th>
+            <th class="sortable num" data-key="campRate">キャンプ倍率</th>
+            <th class="sortable num" data-key="sum">52計</th>
+            <th id="focusColHeader" class="sortable center" data-key="focus" style="display:none;">注目能力</th>
+            <th>主な強み(+3以上) / 弱み(-2以下)</th>
+            <th class="center">比較</th>
+          </tr>
+        </thead>
+        <tbody id="clubTbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tab-compare" class="panel">
+    <div class="card">
+      <div class="compare-top">
+        <div class="compare-box">
+          <label style="font-size:11px;font-weight:700;color:var(--accent);">クラブ A</label>
+          <select id="selA"></select>
+          <div id="specA" class="spec-mini"></div>
+          <div id="descA" class="detail-desc" style="margin-bottom:0;font-size:12px;"></div>
+        </div>
+        <div class="compare-box">
+          <label style="font-size:11px;font-weight:700;color:#b45309;">クラブ B</label>
+          <select id="selB"></select>
+          <div id="specB" class="spec-mini"></div>
+          <div id="descB" class="detail-desc" style="margin-bottom:0;font-size:12px;"></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <label style="font-size:13px;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="diffOnlyChk"> 差がある項目のみ表示
+        </label>
+        <button class="btn-small" id="swapBtn">AとBを入れ替え</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>カテゴリ</th>
+              <th>能力名</th>
+              <th class="center" id="cmpThA">クラブA</th>
+              <th class="center" id="cmpThB">クラブB</th>
+              <th class="center">差 (A - B)</th>
+            </tr>
+          </thead>
+          <tbody id="cmpTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-guide" class="panel">
+    <div class="card">
+      <h2 class="guide-h2" style="margin-top:0;">2段階の成長ロジック（留学・海外キャンプ共通）</h2>
+      <p>補正値（<code>-4</code>〜<code>+5</code>）は32段階の能力値へそのまま足されるのではなく、<strong>残りの伸びしろに対する割合</strong>を決める重み係数です。</p>
+      <div class="formula-box">
+        ① 潜在限界値(0〜31)の上昇 ≒ (潜在上限 - 現在の限界値) × 潜在重視度 × 補正係数 × 期間倍率 ÷ 1000 × 成功補正<br>
+        ② 現在能力(内部値)の上昇 ≒ (①後の限界値 - 現在値) × 現在重視度 × 補正係数 × 期間倍率 ÷ 1000 × 成功補正 × 相性倍率
+      </div>
+      <ul>
+        <li><strong>潜在上限・31の壁</strong>：限界値が真の潜在上限や31を超えて上がることはありません。</li>
+        <li><strong>若い選手ほど効果大</strong>：現在の限界値や現在値が上限から離れているほど上昇量が大きくなります。</li>
+        <li><strong><code>0</code> と <code>+1</code> の差が最大</strong>：<code>+1</code> があるだけで <code>50〜65</code> の係数が掛かり、<code>+1</code>〜<code>+5</code> は約10刻みで緩やかに増加します（マイナスは限界を下げず現在値のみ）。</li>
+        <li><strong>係数は毎回ランダム抽選</strong>：52項目それぞれで<strong>1項目ごと</strong>に、さらに<strong>「限界値の上昇」と「現在値の上昇」で別々</strong>に、最小〜最大の整数からランダム抽選されます。</li>
+        <li><strong>限界上昇の端数処理（四捨五入・最低保証なし）</strong>：<code>0.5</code> 以上で <code>+1</code>、<code>0.5</code> 未満は <code>+0</code> になります（例：残り伸びしろ <code>1</code> のシュートを<strong>ラゴスFC</strong>〔潜10・+3＝係数70〜85〕で上げる場合、<strong>1年</strong>〔0.75〕は <code>0.525〜0.638</code> で<strong>確定+1</strong>、<strong>半年</strong>〔0.45〕は <code>0.315〜0.383</code> で<strong>+0</strong>）。</li>
+      </ul>
+      <table class="guide-table">
+        <thead>
+          <tr>
+            <th class="center">表示（<code>s8</code>）</th>
+            <th class="center">実際の係数（最小〜最大）</th>
+            <th class="center">中央値</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="center"><strong>+5</strong></td><td class="center">95 〜 100</td><td class="center">97.5</td></tr>
+          <tr><td class="center"><strong>+4</strong></td><td class="center">80 〜 95</td><td class="center">87.5</td></tr>
+          <tr><td class="center"><strong>+3</strong></td><td class="center">70 〜 85</td><td class="center">77.5</td></tr>
+          <tr><td class="center"><strong>+2</strong></td><td class="center">60 〜 75</td><td class="center">67.5</td></tr>
+          <tr><td class="center"><strong>+1</strong></td><td class="center">50 〜 65</td><td class="center">57.5</td></tr>
+          <tr><td class="center">0</td><td class="center">0</td><td class="center">0</td></tr>
+          <tr><td class="center">-1 〜 -4</td><td class="center">-10〜-5 〜 -40〜-35</td><td class="center">-7.5 〜 -37.5</td></tr>
+        </tbody>
+      </table>
+
+      <h2 class="guide-h2">海外キャンプ専用テーブル</h2>
+      <ul>
+        <li><strong>全52都市が「潜在重視 = 10（MAX）」</strong>：留学では潜在重視が低い欧州・南米の強豪クラブも、キャンプではすべて潜在重視 <code>10</code> になります。</li>
+        <li><strong>成功判定なし（常に100%成功 <code>1.0</code>）</strong>：必要技術・必要理解の判定はなく、共通の成長式で全員に適用されます。</li>
+        <li><strong>キャンプ専用倍率（<code>0.13</code> 〜 <code>0.30</code>）</strong>：1位は <code>ロサンゼルスFC</code>（<code>0.30</code>）、2位は <code>モスクワFC</code>（<code>0.28</code>）。</li>
+        <li><strong>52能力補正値の差異</strong>：51都市は留学と完全一致ですが、<code>No.0 ヤウンデFC</code> のみ 4項目が上方修正されています（攻撃意欲 0→+1、ドリブラー +1→+2、パサー +2→+3、FW適性 -3→+1、計 +53→+60）。</li>
+      </ul>
+
+      <h2 class="guide-h2">成功判定（留学のみ：体力成功 / 知力成功）</h2>
+      <ul>
+        <li><strong>体力成功補正（技術・身体系）</strong>：全52能力のうち前半24項目（<code>タックル</code>〜<code>パサー</code>）に適用。</li>
+        <li><strong>知力成功補正（理解系）</strong>：後半28項目（<code>勘・読み</code>〜<code>4-3-3</code>）に適用。</li>
+        <li><strong>知力判定（必要理解）の対象</strong>：勘・読みや戦術理解ではなく、<strong>選手自身の本職ポジション適性（GK／CDF／SDF／DMF／OMF／FW適性）1項目のみ</strong>。</li>
+        <li><strong>判定値の計算</strong>：体力・知力とも各対象能力の <code>(現在の段階 ＋ 限界値の段階) ÷ 2</code> を使用（若手でも限界値が高ければ成功しやすい）。</li>
+        <li><strong>全52留学先共通</strong>：留学先ごとの要求ポジション分岐はなく、どの留学先でも選手自身の本職ポジションで判定されます。</li>
+        <li><strong>成功率（スコア - 必要レベル）</strong>：<code>+1</code>以上＝<strong>100%</strong> ／ <code>0〜-1</code>＝<strong>75%</strong> ／ <code>-2〜-4</code>＝<strong>50%</strong> ／ <code>-5〜-7</code>＝<strong>25%</strong> ／ <code>-8</code>以下＝<strong>2%</strong></li>
+        <li><strong>※100%でも約1%失敗する仕様</strong>：内部の乱数判定が <code>0〜100</code>（101通り）を返すのに対し、体力判定は <code>乱数 &lt; 100</code> のため上限が <strong><code>100/101</code>（約99.01%）</strong>（誰であれ約0.99%で体力失敗する）。知力判定は <code>乱数 &lt;= 100</code> のため本当に <strong>100%</strong>。</li>
+      </ul>
+      <p><strong>成功補正（判定結果ごとの倍率）：</strong>片方のみ成功時は、成功側の潜在伸びも <code>0.25</code> 倍に低下し、失敗側の現在能力は <code>-0.125</code> 倍（低下）になります。</p>
+      <table class="guide-table">
+        <thead>
+          <tr>
+            <th>留学の判定結果</th>
+            <th class="center">体力系（前半24項目）<br>潜在 / 現在</th>
+            <th class="center">知力系（後半28項目）<br>潜在 / 現在</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>両方成功</strong></td><td class="center"><strong>× 1.00</strong> / <strong>× 1.00</strong></td><td class="center"><strong>× 1.00</strong> / <strong>× 1.00</strong></td></tr>
+          <tr><td><strong>体力のみ成功</strong></td><td class="center">× 0.25 / × 1.00</td><td class="center">× 0.00 / <span class="diff-neg">× -0.125</span></td></tr>
+          <tr><td><strong>知力のみ成功</strong></td><td class="center">× 0.00 / <span class="diff-neg">× -0.125</span></td><td class="center">× 0.25 / × 1.00</td></tr>
+          <tr><td><strong>両方失敗</strong></td><td class="center">× 0.00 / <span class="diff-neg">× -0.125</span></td><td class="center">× 0.00 / <span class="diff-neg">× -0.125</span></td></tr>
+        </tbody>
+      </table>
+      <p><strong>ポジション別「必要技術」判定能力：</strong></p>
+      <ul>
+        <li><strong>GK</strong>：GK技術、飛び出し</li>
+        <li><strong>CDF</strong>：タックル、パスカット、ヘディング、競り合い</li>
+        <li><strong>SDF</strong>：タックル、パスカット、ドリブル、走力</li>
+        <li><strong>DMF</strong>：パスカット、キープ力、キック精度</li>
+        <li><strong>OMF</strong>：ドリブル、キープ力、キック精度</li>
+        <li><strong>FW</strong>：シュート、ドリブル、ヘディング、走力</li>
+      </ul>
+
+      <h2 class="guide-h2">相性補正（内部隠しタイプ）</h2>
+      <ul>
+        <li>一般的な「連携タイプ（8種：萩原・鬼茂など）」とは別枠の、<strong>ゲーム画面上からは判別できない内部の隠しタイプ（9種類：<code>0〜8</code>）</strong>が選手と留学先の双方に設定されています（下記は留学地名による仮称）。</li>
+        <li>選手同士の連携相性と同じ 9×9 表で相性を算出し、<strong>現在能力の上昇量にのみ</strong> <code>0.6875倍 〜 1.25倍</code> が掛かります（留学・キャンプ共通）。</li>
+        <li><strong>倍率の目安</strong>：一致(10)＝<strong>1.25倍</strong> ／ 1つ隣(8)＝<strong>1.125倍</strong> ／ 2つ隣(6)＝<strong>1.00倍</strong> ／ 3つ隣(3)＝<strong>0.8125倍</strong> ／ 真反対(1)＝<strong>0.6875倍</strong> ／ 無難型<code>0</code>（および<code>8</code>選手）＝<strong>0.9375倍</strong></li>
+        <li><strong>潜在（限界値）の上昇と留学の成功判定には一切影響しません</strong>。</li>
+      </ul>
+      <table class="guide-table">
+        <thead>
+          <tr><th class="center">ID</th><th>仮称</th><th>該当する留学先（全52都市）</th><th>真反対（最悪 0.6875倍）</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="center">0</td><td><strong>無難(ロス)</strong></td><td>ロサンゼルス、コペンハーゲン、アスンシオン、モナコ、ブタペスト</td><td>なし（常に0.9375倍）</td></tr>
+          <tr><td class="center">1</td><td><strong>マドリード</strong></td><td>マドリード、パリ、ロッテルダム、グラスゴー、モンテビデオ、ベロオリゾンテ、メキシコシティ</td><td>5 パルマ</td></tr>
+          <tr><td class="center">2</td><td><strong>マンチェスター</strong></td><td>マンチェスター、ローマ、ロンドン、リバプール、アムステルダム、バルセロナ、ドルトムント、マルセイユ、ベオグラード、ボゴタ</td><td>6 コインブラ</td></tr>
+          <tr><td class="center">3</td><td><strong>ミラノ</strong></td><td>ミラノ、ブレーメン、アイントフォーヘン、メデジン</td><td>7 ラゴス</td></tr>
+          <tr><td class="center">4</td><td><strong>ミュンヘン</strong></td><td>ミュンヘン、トリノ、リーズ、バレンシア、プラハ、モスクワ、ザグレブ、オスロ、ソフィア、ブカレスト</td><td>8 ポルト</td></tr>
+          <tr><td class="center">5</td><td><strong>パルマ</strong></td><td>パルマ</td><td>1 マドリード</td></tr>
+          <tr><td class="center">6</td><td><strong>コインブラ</strong></td><td>コインブラ、ラコルーニャ</td><td>2 マンチェスター</td></tr>
+          <tr><td class="center">7</td><td><strong>ラゴス</strong></td><td>ラゴス、ヤウンデ、リスボン、ブエノスアイレス、リオデジャネイロ、ポルトアレグレ、サンチャゴ</td><td>3 ミラノ</td></tr>
+          <tr><td class="center">8</td><td><strong>ポルト</strong></td><td>ポルト、サントス、サンパウロ、ボカ、ヨハネスバーグ、アカプルコ</td><td>4 ミュンヘン</td></tr>
+        </tbody>
+      </table>
+
+      <h2 class="guide-h2">留学費用計算</h2>
+      <ul>
+        <li><strong>半年</strong>：<code>単価 × 100万円</code> ／ <strong>1年</strong>：<code>単価 × 190万円</code> ／ <strong>2年</strong>：<code>単価 × 375万円</code></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script>
+const DB = {"abilities": [{"idx": 0, "cat": "基本・身体", "name": "タックル"}, {"idx": 1, "cat": "基本・身体", "name": "パスカット"}, {"idx": 2, "cat": "基本・身体", "name": "シュート"}, {"idx": 3, "cat": "基本・身体", "name": "GK技術"}, {"idx": 4, "cat": "基本・身体", "name": "飛び出し"}, {"idx": 5, "cat": "基本・身体", "name": "ドリブル"}, {"idx": 6, "cat": "基本・身体", "name": "キープ力"}, {"idx": 7, "cat": "基本・身体", "name": "プレイスキック"}, {"idx": 8, "cat": "基本・身体", "name": "トラップ"}, {"idx": 9, "cat": "基本・身体", "name": "キック精度"}, {"idx": 10, "cat": "基本・身体", "name": "セットプレイ"}, {"idx": 11, "cat": "基本・身体", "name": "ヘディング"}, {"idx": 12, "cat": "基本・身体", "name": "キック力"}, {"idx": 13, "cat": "基本・身体", "name": "反応速度"}, {"idx": 14, "cat": "基本・身体", "name": "スタミナ"}, {"idx": 15, "cat": "基本・身体", "name": "競り合い"}, {"idx": 16, "cat": "基本・身体", "name": "走力"}, {"idx": 17, "cat": "意識・役割・メンタル", "name": "攻撃意欲"}, {"idx": 18, "cat": "意識・役割・メンタル", "name": "守備意欲"}, {"idx": 19, "cat": "意識・役割・メンタル", "name": "ストライカー"}, {"idx": 20, "cat": "意識・役割・メンタル", "name": "ポストマン"}, {"idx": 21, "cat": "意識・役割・メンタル", "name": "ウインガー"}, {"idx": 22, "cat": "意識・役割・メンタル", "name": "ドリブラー"}, {"idx": 23, "cat": "意識・役割・メンタル", "name": "パサー"}, {"idx": 24, "cat": "意識・役割・メンタル", "name": "勘・読み"}, {"idx": 25, "cat": "意識・役割・メンタル", "name": "統率力"}, {"idx": 26, "cat": "意識・役割・メンタル", "name": "判断力"}, {"idx": 27, "cat": "意識・役割・メンタル", "name": "メンタリティ"}, {"idx": 28, "cat": "サイド・ポジション適性", "name": "左サイド適性"}, {"idx": 29, "cat": "サイド・ポジション適性", "name": "中央適性"}, {"idx": 30, "cat": "サイド・ポジション適性", "name": "右サイド適性"}, {"idx": 31, "cat": "サイド・ポジション適性", "name": "GK適性"}, {"idx": 32, "cat": "サイド・ポジション適性", "name": "CDF適性"}, {"idx": 33, "cat": "サイド・ポジション適性", "name": "SDF適性"}, {"idx": 34, "cat": "サイド・ポジション適性", "name": "DMF適性"}, {"idx": 35, "cat": "サイド・ポジション適性", "name": "OMF適性"}, {"idx": 36, "cat": "サイド・ポジション適性", "name": "FW適性"}, {"idx": 37, "cat": "得意戦術", "name": "ポストプレイ"}, {"idx": 38, "cat": "得意戦術", "name": "左サイドAT"}, {"idx": 39, "cat": "得意戦術", "name": "右サイドAT"}, {"idx": 40, "cat": "得意戦術", "name": "中央突破"}, {"idx": 41, "cat": "得意戦術", "name": "カウンター"}, {"idx": 42, "cat": "得意戦術", "name": "ゾーンプレス"}, {"idx": 43, "cat": "得意戦術", "name": "ラインDF"}, {"idx": 44, "cat": "得意システム", "name": "3-6-1"}, {"idx": 45, "cat": "得意システム", "name": "4-5-1"}, {"idx": 46, "cat": "得意システム", "name": "5-4-1"}, {"idx": 47, "cat": "得意システム", "name": "3-5-2"}, {"idx": 48, "cat": "得意システム", "name": "4-4-2"}, {"idx": 49, "cat": "得意システム", "name": "5-3-2"}, {"idx": 50, "cat": "得意システム", "name": "3-4-3"}, {"idx": 51, "cat": "得意システム", "name": "4-3-3"}], "clubs": [{"no": 0, "name": "ヤウンデFC", "psId": 7, "psName": "ラゴス", "reqTech": 15, "reqIntel": 6, "potWt": 10, "curWt": 5, "cost6m": 8600, "cost1y": 16340, "cost2y": 32250, "rate6m": 0.37, "rate1y": 0.62, "rate2y": 1.0, "sum": 53, "max": 5, "min": -4, "campPot": 10, "campCur": 5, "campRate": 0.2, "campSum": 60, "campDiff": "攻撃意欲:0→+1 / ドリブラー:+1→+2 / パサー:+2→+3 / FW適性:-3→+1", "desc": "潜在能力の育成を重視した一流クラブです。身体能力と守備面の大きな成長が期待できますが攻撃面は疑問符が残ります。", "stats": [4, 2, 0, 2, 0, 4, 3, 0, 1, 0, 0, 3, 4, 5, 5, 4, 4, 0, 4, 0, 0, 0, 1, 2, 4, -2, 0, -3, 0, 2, 0, 3, 2, 3, 1, -1, -3, 0, 0, 0, 0, 2, 2, 3, -3, 1, 2, -2, 0, 2, -4, -4]}, {"no": 1, "name": "ラゴスFC", "psId": 7, "psName": "ラゴス", "reqTech": 13, "reqIntel": 7, "potWt": 10, "curWt": 5, "cost6m": 8100, "cost1y": 15390, "cost2y": 30375, "rate6m": 0.45, "rate1y": 0.75, "rate2y": 1.0, "sum": 49, "max": 5, "min": -4, "campPot": 10, "campCur": 5, "campRate": 0.2, "campSum": 49, "campDiff": "", "desc": "潜在能力の育成を重視したクラブです。攻撃面での成長と身体能力の育成には定評があります。", "stats": [0, 0, 3, 0, 0, 3, 3, 1, 2, 0, 1, 4, 3, 4, 4, 4, 5, 2, -3, 3, 2, 0, 3, 2, 3, -3, 0, -2, 0, 1, 0, 0, -1, -2, -1, 3, 3, 1, 2, 2, 1, 0, 0, 0, -3, -3, -4, 1, 1, -3, 3, 4]}, {"no": 2, "name": "ヨハネスバーグFC", "psId": 8, "psName": "ポルト", "reqTech": 8, "reqIntel": 8, "potWt": 9, "curWt": 4, "cost6m": 5600, "cost1y": 10640, "cost2y": 21000, "rate6m": 0.52, "rate1y": 0.82, "rate2y": 1.0, "sum": 41, "max": 4, "min": -4, "campPot": 10, "campCur": 4, "campRate": 0.2, "campSum": 41, "campDiff": "", "desc": "潜在能力の育成に比重を置いたクラブです。突出した能力の向上は見込めませんがバランスの良い成長が期待できます。", "stats": [0, 1, 2, 0, 1, 2, 2, 0, 1, 0, 0, 4, 3, 3, 3, 3, 3, 1, 0, 0, 2, 1, 1, 1, 3, 0, 0, -2, 0, 0, 0, 0, -1, 0, 1, 0, 2, 2, 0, 0, 1, 1, 1, 0, 1, -2, -3, 2, 2, 1, -4, 2]}, {"no": 3, "name": "トリノFC", "psId": 4, "psName": "ミュンヘン", "reqTech": 24, "reqIntel": 21, "potWt": 4, "curWt": 10, "cost6m": 18600, "cost1y": 35340, "cost2y": 69750, "rate6m": 0.28, "rate1y": 0.62, "rate2y": 1.0, "sum": 81, "max": 5, "min": -4, "campPot": 10, "campCur": 10, "campRate": 0.15, "campSum": 81, "campDiff": "", "desc": "数多くのスターが在籍し、様々な能力を肌で吸収できるクラブです。特に攻撃的ＭＦを育成するには最高といえるでしょう。", "stats": [4, 4, 3, 2, 0, 0, 2, 3, 0, 3, 4, 0, 1, 1, 0, 0, 0, 3, 3, 2, 0, 0, 1, 5, 2, 1, 0, 1, 1, 1, 1, 0, 3, 4, 3, 4, 2, 1, 3, 3, 0, 2, 3, 4, -3, 1, 0, 2, 5, 3, -4, -3]}, {"no": 4, "name": "ミラノFC", "psId": 3, "psName": "ミラノ", "reqTech": 13, "reqIntel": 16, "potWt": 5, "curWt": 10, "cost6m": 13200, "cost1y": 25080, "cost2y": 49500, "rate6m": 0.41, "rate1y": 0.7, "rate2y": 1.0, "sum": 62, "max": 4, "min": -3, "campPot": 10, "campCur": 10, "campRate": 0.15, "campSum": 62, "campDiff": "", "desc": "攻守両面においてそつのないプレーヤーを育成することのできるクラブです。反面、選手の個性化にも成長が見込めるようです。", "stats": [3, 3, 0, 1, 0, 2, 1, 0, 0, 2, 3, 0, 1, 2, 0, 1, 0, 2, 2, 2, 0, 0, 3, 4, 0, 1, 0, 1, 1, 1, 1, 1, 2, 3, 1, 2, 2, 2, 0, 0, 2, 0, 3, 3, -2, 1, 2, 0, 4, 0, 2, -3]}, {"no": 5, "name": "ローマFC", "psId": 2, "psName": "マンチェスター", "reqTech": 26, "reqIntel": 23, "potWt": 5, "curWt": 10, "cost6m": 16500, "cost1y": 31350, "cost2y": 61875, "rate6m": 0.25, "rate1y": 0.6, "rate2y": 1.0, "sum": 81, "max": 5, "min": -2, "campPot": 10, "campCur": 9, "campRate": 0.18, "campSum": 81, "campDiff": "", "desc": "イタリア有数の強豪クラブです。組織的なディフェンス力は世界有数といえます。守備的ＭＦを育成するには最高のクラブでしょう。", "stats": [5, 4, 2, 1, 1, 1, 3, 0, 1, 3, 4, 1, 0, 1, 0, 0, 0, 2, 4, 0, 0, 0, 2, 5, 0, 0, 0, 2, 0, 2, 0, 0, 3, 3, 5, 2, 1, 4, 1, 1, 3, 0, 4, 4, -2, 0, 0, 5, 2, 3, -1, -1]}, {"no": 6, "name": "パルマFC", "psId": 5, "psName": "パルマ", "reqTech": 19, "reqIntel": 15, "potWt": 6, "curWt": 9, "cost6m": 13600, "cost1y": 25840, "cost2y": 51000, "rate6m": 0.37, "rate1y": 0.68, "rate2y": 1.0, "sum": 69, "max": 5, "min": -2, "campPot": 10, "campCur": 9, "campRate": 0.16, "campSum": 69, "campDiff": "", "desc": "堅実な守備を中心としたゲーム感を養うことができます。また華麗なパス技術を学ぶにも適しています。", "stats": [3, 4, 1, 0, 0, 1, 2, 1, 0, 2, 4, 1, 0, 0, 0, 2, 0, 1, 3, 0, 2, 1, 0, 5, 0, 2, 1, 0, 1, 1, 1, 0, 4, 3, 2, 0, 1, 1, 0, 2, 0, 3, 4, 3, -1, 4, 0, 2, 4, 2, -2, -2]}, {"no": 7, "name": "マンチェスターFC", "psId": 2, "psName": "マンチェスター", "reqTech": 23, "reqIntel": 20, "potWt": 4, "curWt": 10, "cost6m": 19800, "cost1y": 37620, "cost2y": 74250, "rate6m": 0.26, "rate1y": 0.42, "rate2y": 1.0, "sum": 92, "max": 5, "min": -4, "campPot": 10, "campCur": 10, "campRate": 0.18, "campSum": 92, "campDiff": "", "desc": "イングランドで最高最強を誇るクラブです。サイドを使った攻撃には定評があり、どのポジションも高い成長を期待できます。", "stats": [0, 1, 3, 4, 3, 2, 3, 3, 0, 3, 3, 2, 4, 0, 1, 2, 0, 4, 1, 4, 0, 2, 3, 4, 0, 0, 1, 2, 3, 2, 3, 4, 1, 2, 0, 4, 2, 2, 3, 5, 0, 4, 2, 2, -4, 0, 0, 4, 5, -3, -2, -2]}, {"no": 8, "name": "ロンドンFC", "psId": 2, "psName": "マンチェスター", "reqTech": 17, "reqIntel": 19, "potWt": 5, "curWt": 10, "cost6m": 14200, "cost1y": 26980, "cost2y": 53250, "rate6m": 0.48, "rate1y": 0.81, "rate2y": 1.0, "sum": 66, "max": 3, "min": -4, "campPot": 10, "campCur": 10, "campRate": 0.18, "campSum": 66, "campDiff": "", "desc": "攻撃に必要な能力を成長させるには良い環境です。近代的な育成システムで短期間でも十分な成長が見込めるクラブです。", "stats": [0, 1, 3, 3, 2, 0, 3, 3, 0, 3, 2, 0, 2, 0, 2, 3, 0, 3, -1, 3, 0, 2, 0, 3, 0, 0, 1, 1, 2, 1, 2, 2, 3, 3, 3, 0, 3, 1, 2, 2, 3, 3, 0, 0, -4, -1, 0, 3, 3, -3, 0, -1]}, {"no": 9, "name": "リバプールFC", "psId": 2, "psName": "マンチェスター", "reqTech": 12, "reqIntel": 14, "potWt": 6, "curWt": 9, "cost6m": 9600, "cost1y": 18240, "cost2y": 36000, "rate6m": 0.32, "rate1y": 0.62, "rate2y": 1.0, "sum": 55, "max": 4, "min": -3, "campPot": 10, "campCur": 9, "campRate": 0.2, "campSum": 55, "campDiff": "", "desc": "攻守両面において平均的な向上が見込めるクラブです。特にゾーンプレスは定評がありますが精神面でのもろさが見受けられます。", "stats": [2, 3, 2, 1, 0, 1, 3, 2, 0, 2, 2, 0, 0, 0, 0, 3, 0, 1, 2, 1, 1, 1, 0, 2, 0, -1, 0, -2, 3, 1, 3, 1, 0, 3, 2, 1, 2, 0, 2, 3, 1, 2, 4, 2, -3, 0, 0, 2, 3, 0, 0, -3]}, {"no": 10, "name": "リーズFC", "psId": 4, "psName": "ミュンヘン", "reqTech": 14, "reqIntel": 16, "potWt": 6, "curWt": 9, "cost6m": 11800, "cost1y": 22420, "cost2y": 44250, "rate6m": 0.38, "rate1y": 0.58, "rate2y": 1.0, "sum": 54, "max": 5, "min": -4, "campPot": 10, "campCur": 9, "campRate": 0.19, "campSum": 54, "campDiff": "", "desc": "激しいタックルからもわかるようにアグレッシブなサッカーが信条です。また、4-4-2のシステム理解にも大きな成長が見込めます。", "stats": [3, 1, 2, 0, 0, 0, 2, 2, 0, 2, 1, 3, 1, 0, 3, 3, 0, 2, -1, 2, 1, 3, 0, 2, 0, -2, 2, 0, 1, 2, 1, 0, 2, 0, 1, 3, 3, 1, 2, 3, 2, 3, 1, 0, -3, 0, -1, 3, 5, 0, -4, -3]}, {"no": 11, "name": "アムステルダムFC", "psId": 2, "psName": "マンチェスター", "reqTech": 20, "reqIntel": 23, "potWt": 4, "curWt": 10, "cost6m": 20800, "cost1y": 39520, "cost2y": 78000, "rate6m": 0.22, "rate1y": 0.58, "rate2y": 1.0, "sum": 78, "max": 5, "min": -3, "campPot": 10, "campCur": 10, "campRate": 0.13, "campSum": 78, "campDiff": "", "desc": "近代サッカーの基礎を築いたクラブだけに様々な能力の向上が期待できます。4-3-3のシステムが伸びる事も特徴です。", "stats": [3, 0, 3, 0, 0, 0, 1, 1, 0, 4, 3, 2, 1, 0, 3, 1, 1, 5, 0, 0, 2, 3, 0, 4, 0, 0, 0, 0, 1, 2, 1, 0, 3, 2, 3, 4, 3, 2, 3, 4, 3, 0, 5, 0, -2, -1, -3, 2, 1, -1, 4, 5]}, {"no": 12, "name": "アイントフォーヘンFC", "psId": 3, "psName": "ミラノ", "reqTech": 17, "reqIntel": 19, "potWt": 5, "curWt": 10, "cost6m": 12200, "cost1y": 23180, "cost2y": 45750, "rate6m": 0.45, "rate1y": 0.75, "rate2y": 1.0, "sum": 62, "max": 4, "min": -2, "campPot": 10, "campCur": 10, "campRate": 0.2, "campSum": 62, "campDiff": "", "desc": "攻撃的な基礎技術の育成に定評があります。攻撃的なシステムとポストプレイの成長にも期待できるクラブです。", "stats": [2, 0, 2, 2, 2, 1, 1, 1, 0, 3, 2, 0, 3, 0, 1, 0, 0, 2, 2, 0, 4, 1, 0, 2, 0, 2, 0, 0, 0, 2, 0, 1, 3, 0, 0, 3, 3, 1, 2, 2, 2, 0, 2, 2, -1, -1, -2, 3, 3, -1, 2, 3]}, {"no": 13, "name": "ロッテルダムFC", "psId": 1, "psName": "マドリード", "reqTech": 9, "reqIntel": 7, "potWt": 5, "curWt": 10, "cost6m": 7200, "cost1y": 13680, "cost2y": 27000, "rate6m": 0.52, "rate1y": 0.81, "rate2y": 1.0, "sum": 58, "max": 3, "min": 0, "campPot": 10, "campCur": 10, "campRate": 0.2, "campSum": 58, "campDiff": "", "desc": "攻守両面にバランスの良い成長が見込めるクラブです。潜在能力を延ばす練習方法も取り入れ若手の育成に積極的です。", "stats": [1, 2, 2, 1, 0, 1, 2, 0, 0, 3, 1, 2, 2, 0, 1, 0, 0, 2, 0, 1, 3, 1, 0, 1, 0, 0, 1, 0, 3, 2, 3, 0, 1, 0, 0, 2, 1, 2, 2, 2, 0, 3, 1, 1, 0, 0, 0, 2, 2, 0, 2, 2]}, {"no": 14, "name": "ザグレブFC", "psId": 4, "psName": "ミュンヘン", "reqTech": 14, "reqIntel": 10, "potWt": 8, "curWt": 7, "cost6m": 8800, "cost1y": 16720, "cost2y": 33000, "rate6m": 0.43, "rate1y": 0.75, "rate2y": 1.0, "sum": 52, "max": 4, "min": -3, "campPot": 10, "campCur": 8, "campRate": 0.2, "campSum": 52, "campDiff": "", "desc": "左サイドアタックの理解に大きな成長が期待できます。様々なシステムへの対応が期待できますが競り合いの弱さが気になります。", "stats": [1, 1, 1, 0, 0, 1, 3, 2, 0, 3, 2, 3, 2, 1, 0, -3, 0, -1, 2, -1, -1, 0, 2, 2, 0, -2, 0, 0, 1, 1, 1, 0, 2, 2, 4, 0, 0, 0, 4, 2, 2, 2, 0, 0, 3, 2, 2, 3, 1, 3, 0, -1]}, {"no": 15, "name": "グラスゴーFC", "psId": 1, "psName": "マドリード", "reqTech": 8, "reqIntel": 5, "potWt": 7, "curWt": 8, "cost6m": 5300, "cost1y": 10070, "cost2y": 19875, "rate6m": 0.45, "rate1y": 0.75, "rate2y": 1.0, "sum": 43, "max": 5, "min": -1, "campPot": 10, "campCur": 8, "campRate": 0.2, "campSum": 43, "campDiff": "", "desc": "勝つためのロジックを理解しているクラブです。際立った能力アップは見込めませんが精神面の強化には良い結果が得られそうです。", "stats": [2, 2, 0, 0, 0, 1, 2, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 2, 3, -1, 0, -1, 0, 0, 2, 1, 3, 4, 0, 0, 0, 0, 2, 2, 2, 1, 0, 0, 2, 1, 0, 5, 0, 0, -1, 1, 1, 1, 2, 1, 0, 0]}, {"no": 16, "name": "マドリードFC", "psId": 1, "psName": "マドリード", "reqTech": 22, "reqIntel": 24, "potWt": 4, "curWt": 10, "cost6m": 20300, "cost1y": 38570, "cost2y": 76125, "rate6m": 0.21, "rate1y": 0.47, "rate2y": 1.0, "sum": 86, "max": 5, "min": -3, "campPot": 10, "campCur": 10, "campRate": 0.15, "campSum": 86, "campDiff": "", "desc": "驚異的な攻撃力は無敵艦隊の根幹となっています。さらにプレイスキックの能力を飛躍的に向上させることも可能です。", "stats": [1, 1, 5, -1, 0, 2, 3, 5, 0, 4, 4, 1, 3, 0, 0, 2, 3, 5, -2, 3, 1, 2, 2, 5, 2, -3, 0, 0, 5, 1, 3, -1, 0, 5, 1, 5, 3, 1, 5, 4, 0, -2, 2, -1, -2, 0, -2, 1, 4, 3, 3, 0]}, {"no": 17, "name": "バルセロナFC", "psId": 2, "psName": "マンチェスター", "reqTech": 18, "reqIntel": 20, "potWt": 4, "curWt": 10, "cost6m": 16500, "cost1y": 31350, "cost2y": 61875, "rate6m": 0.36, "rate1y": 0.52, "rate2y": 1.0, "sum": 69, "max": 4, "min": -2, "campPot": 10, "campCur": 10, "campRate": 0.15, "campSum": 69, "campDiff": "", "desc": "両サイドからの分厚い攻撃は世界有数の力を持っています。フィジカル面に強いドリブラーを育てたいならおすすめです。", "stats": [-1, -1, 4, 0, 0, 4, 2, 2, 3, 3, 2, 0, 3, 0, 1, 3, 1, 4, -2, 3, 1, 0, 4, 3, 0, -1, 0, 0, 0, 4, 0, 0, -2, -1, 3, 3, 3, 0, 4, 4, 0, 2, 3, 0, -1, 0, -1, 4, 3, 0, 3, 0]}, {"no": 18, "name": "バレンシアFC", "psId": 4, "psName": "ミュンヘン", "reqTech": 16, "reqIntel": 18, "potWt": 6, "curWt": 9, "cost6m": 13200, "cost1y": 25080, "cost2y": 49500, "rate6m": 0.45, "rate1y": 0.83, "rate2y": 1.0, "sum": 61, "max": 4, "min": -1, "campPot": 10, "campCur": 9, "campRate": 0.2, "campSum": 61, "campDiff": "", "desc": "攻撃的なスペインリーグの中では比較的守備を重視しているクラブです。攻守にバランスのとれた成長が期待できるでしょう。", "stats": [3, 2, 1, 0, 1, 0, 2, 2, 0, 1, 3, 3, 0, 2, 0, 1, 0, 2, 1, 1, 0, 1, 1, 2, 1, 0, 0, 1, 2, 2, 2, 0, 3, 2, 1, 0, 1, 0, 2, 2, 2, 0, 2, 4, -1, 2, 0, 1, 3, 0, 0, 0]}, {"no": 19, "name": "ラコルーニャFC", "psId": 6, "psName": "コインブラ", "reqTech": 6, "reqIntel": 7, "potWt": 6, "curWt": 7, "cost6m": 3400, "cost1y": 6460, "cost2y": 12750, "rate6m": 0.55, "rate1y": 0.86, "rate2y": 1.0, "sum": 30, "max": 2, "min": -2, "campPot": 10, "campCur": 6, "campRate": 0.2, "campSum": 30, "campDiff": "", "desc": "チーム力自体は特筆すべきものはありませんが基礎技術を習得するには良いかもしれません。大きな成長は見込めませんね。", "stats": [1, 1, 2, 0, 1, 0, 1, 0, 0, 1, 2, 0, 1, 0, 2, 2, 1, 1, -1, 1, 0, 2, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 2, 2, 2, 1, 0, 0, 0, -2, 0, 2, 0, 2, 0, 0, 0]}, {"no": 20, "name": "プラハFC", "psId": 4, "psName": "ミュンヘン", "reqTech": 9, "reqIntel": 6, "potWt": 10, "curWt": 5, "cost6m": 5800, "cost1y": 11020, "cost2y": 21750, "rate6m": 0.59, "rate1y": 0.9, "rate2y": 1.0, "sum": 39, "max": 5, "min": -3, "campPot": 10, "campCur": 7, "campRate": 0.23, "campSum": 39, "campDiff": "", "desc": "守りに徹してカウンターを狙うサッカースタイルです。守備的なシステム理解の育成が定評です。短期間でも効果は高いでしょう。", "stats": [3, 2, 0, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 3, 0, -1, 4, -1, 0, 0, 1, 1, 0, -1, 1, 2, 0, 0, 0, 0, 2, 3, 2, -1, 0, -1, 0, 0, 0, 4, 2, 2, 1, 2, 5, 2, 0, 4, -3, -3]}, {"no": 21, "name": "コペンハーゲンFC", "psId": 0, "psName": "無難(ロス)", "reqTech": 16, "reqIntel": 8, "potWt": 7, "curWt": 9, "cost6m": 8600, "cost1y": 16340, "cost2y": 32250, "rate6m": 0.6, "rate1y": 0.91, "rate2y": 1.0, "sum": 45, "max": 5, "min": -2, "campPot": 10, "campCur": 6, "campRate": 0.23, "campSum": 45, "campDiff": "", "desc": "名ＧＫを排出したことで有名なクラブです。短期間で集中的に必要な技術を叩きこむハードな練習方法でも定評があるようです。", "stats": [2, 2, 0, 5, 3, 0, 2, 0, 0, 2, 0, 0, 0, 0, 0, 3, 0, -1, 4, 0, 0, 0, 0, 1, 3, 2, 3, 0, 0, 0, 0, 4, 0, 0, 0, 2, 0, 2, 0, 0, 0, 3, 1, 0, -1, 0, 3, -2, 4, 0, -1, -1]}, {"no": 22, "name": "ドルトムントFC", "psId": 2, "psName": "マンチェスター", "reqTech": 14, "reqIntel": 18, "potWt": 6, "curWt": 9, "cost6m": 14500, "cost1y": 27550, "cost2y": 54375, "rate6m": 0.42, "rate1y": 0.72, "rate2y": 1.0, "sum": 70, "max": 4, "min": -2, "campPot": 10, "campCur": 9, "campRate": 0.15, "campSum": 70, "campDiff": "", "desc": "ドイツリーグの名門クラブです。守備系の能力を養うことができます。短期留学でも成長が望めるようです。", "stats": [4, 3, 0, 3, 0, 3, 1, 2, 0, 2, 2, 3, 2, 0, 2, 3, 0, 1, 4, -2, 0, 0, 0, 3, 1, 0, 3, 4, 3, 3, 3, 2, 2, 3, 0, 2, 0, -1, -1, -1, -2, 2, 0, 3, -1, -1, 3, 4, 3, 0, 0, 0]}, {"no": 23, "name": "ミュンヘンFC", "psId": 4, "psName": "ミュンヘン", "reqTech": 16, "reqIntel": 23, "potWt": 6, "curWt": 9, "cost6m": 19800, "cost1y": 37620, "cost2y": 74250, "rate6m": 0.27, "rate1y": 0.48, "rate2y": 1.0, "sum": 80, "max": 5, "min": -3, "campPot": 10, "campCur": 9, "campRate": 0.13, "campSum": 80, "campDiff": "", "desc": "鉄壁の守備を習得するなら最適でしょう。また、精神面や競り合いにも強くなって帰ってきてくれるでしょう。", "stats": [4, 5, 0, 4, 1, 0, 0, 2, 0, 2, 0, 4, 0, 0, 3, 5, 0, 0, 5, -1, 2, 0, 3, 0, 3, 3, 2, 2, 2, 2, 2, 4, 5, 2, 0, 0, -1, 2, 0, 0, -3, 3, 2, 5, -1, -1, 2, 3, 0, 0, 3, 0]}, {"no": 24, "name": "ブレーメンFC", "psId": 3, "psName": "ミラノ", "reqTech": 11, "reqIntel": 13, "potWt": 7, "curWt": 8, "cost6m": 7300, "cost1y": 13870, "cost2y": 27375, "rate6m": 0.35, "rate1y": 0.56, "rate2y": 1.0, "sum": 45, "max": 4, "min": -1, "campPot": 10, "campCur": 8, "campRate": 0.18, "campSum": 45, "campDiff": "", "desc": "しつこく強い守備が特徴のクラブです。ゲルマン魂と呼ばれる精神面と統率力の向上が見込めます。", "stats": [3, 3, 1, 2, 0, 0, 2, 0, 1, 1, 0, 2, 2, 0, 2, 3, 0, -1, 3, -1, 0, 0, 0, 1, 1, 3, 1, 4, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, -1, 3, 2, 2, -1, 1, 1, 2, 0, 0, 0, 0]}, {"no": 25, "name": "オスロFC", "psId": 4, "psName": "ミュンヘン", "reqTech": 9, "reqIntel": 6, "potWt": 7, "curWt": 8, "cost6m": 5800, "cost1y": 11020, "cost2y": 21750, "rate6m": 0.5, "rate1y": 0.84, "rate2y": 1.0, "sum": 47, "max": 5, "min": 0, "campPot": 10, "campCur": 8, "campRate": 0.23, "campSum": 47, "campDiff": "", "desc": "華麗なドリブルで中央突破し相手ＤＦを翻弄する北欧では脅威となっています。臨機応変に変更するシステムも特徴です", "stats": [1, 2, 1, 0, 0, 0, 0, 1, 0, 0, 0, 5, 0, 0, 0, 3, 2, 1, 1, 0, 2, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 5, 0, 0, 0, 2, 5, 2, 1, 2, 2, 1, 1]}, {"no": 26, "name": "ブタペストFC", "psId": 0, "psName": "無難(ロス)", "reqTech": 8, "reqIntel": 5, "potWt": 7, "curWt": 7, "cost6m": 4400, "cost1y": 8360, "cost2y": 16500, "rate6m": 0.61, "rate1y": 0.9, "rate2y": 1.0, "sum": 37, "max": 4, "min": -1, "campPot": 10, "campCur": 7, "campRate": 0.2, "campSum": 37, "campDiff": "", "desc": "広範囲に基礎的な能力を向上させることは期待が持てますが突出した能力の成長は見込めないようです。", "stats": [4, 2, 1, -1, 0, 1, 2, -1, 0, 0, 0, 1, 1, 1, 2, 1, 1, 0, 3, 1, 0, 1, 1, 1, 1, 0, 1, 0, 0, 2, 0, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 3, 2, 2, -1, 0, 0, -1, 0, 0, 0, 0]}, {"no": 27, "name": "パリFC", "psId": 1, "psName": "マドリード", "reqTech": 19, "reqIntel": 15, "potWt": 6, "curWt": 9, "cost6m": 14400, "cost1y": 27360, "cost2y": 54000, "rate6m": 0.45, "rate1y": 0.75, "rate2y": 1.0, "sum": 72, "max": 5, "min": -1, "campPot": 10, "campCur": 9, "campRate": 0.2, "campSum": 72, "campDiff": "", "desc": "一流のパッサーに成長させるには最適だと思われます。多彩なシステム理解力の向上も期待できる実績のあるクラブです。", "stats": [1, 2, 1, 0, 0, 2, 5, 2, 3, 5, 4, 2, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 5, 2, 0, 1, -1, 1, 2, 1, 0, 1, 2, 2, 4, -1, 0, 2, 2, 0, 0, 3, 3, 1, 3, 3, 2, 4, 0, 0, 0]}, {"no": 28, "name": "モナコFC", "psId": 0, "psName": "無難(ロス)", "reqTech": 13, "reqIntel": 17, "potWt": 8, "curWt": 7, "cost6m": 12000, "cost1y": 22800, "cost2y": 45000, "rate6m": 0.45, "rate1y": 0.75, "rate2y": 1.0, "sum": 57, "max": 4, "min": -2, "campPot": 10, "campCur": 7, "campRate": 0.2, "campSum": 57, "campDiff": "", "desc": "組織的なサッカーの学習ができる伝統あるクラブです。決定力は疑問符がつきますが、中盤の技術は確実に成長するでしょう。", "stats": [0, 3, -2, 0, 0, 0, 3, 3, 1, 4, 4, 2, -1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 4, 0, 0, 1, 0, 1, 1, 1, 0, 0, 1, 3, 3, 0, 0, 1, 1, 1, 2, 4, 0, 3, 1, 1, 3, 3, 4, 0, 0]}, {"no": 29, "name": "マルセイユFC", "psId": 2, "psName": "マンチェスター", "reqTech": 11, "reqIntel": 13, "potWt": 6, "curWt": 9, "cost6m": 9000, "cost1y": 17100, "cost2y": 33750, "rate6m": 0.45, "rate1y": 0.75, "rate2y": 1.0, "sum": 54, "max": 4, "min": -3, "campPot": 10, "campCur": 9, "campRate": 0.2, "campSum": 54, "campDiff": "", "desc": "セットプレイとボールコントロールの成長が望めるようです。しかし、シュート力に関しては期待できませんね。", "stats": [0, 4, -3, 0, 0, 0, 4, 3, 0, 4, 4, 2, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 3, 1, 0, 1, -1, 2, 1, 1, 0, 0, 1, 2, 2, -2, 0, 0, 0, 1, 3, 2, 2, 3, 3, 3, 2, 4, 0, 0, 2]}, {"no": 30, "name": "ソフィアFC", "psId": 4, "psName": "ミュンヘン", "reqTech": 9, "reqIntel": 11, "potWt": 9, "curWt": 5, "cost6m": 7100, "cost1y": 13490, "cost2y": 26625, "rate6m": 0.45, "rate1y": 0.75, "rate2y": 1.0, "sum": 52, "max": 4, "min": -3, "campPot": 10, "campCur": 8, "campRate": 0.2, "campSum": 52, "campDiff": "", "desc": "点を取られない守備システムには定評がある東欧の古豪です。選手の隠れた能力をうまく引き出してくれることでしょう。", "stats": [2, 2, 2, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, -1, 1, 0, -1, 3, 0, 0, 0, 4, 0, 3, 0, 1, 3, 1, 1, 2, 0, 1, 0, 4, 0, 1, 3, 0, 0, 0, 4, 0, 4, 3, 4, 3, 2, 0, 1, -3, -3]}, {"no": 31, "name": "ポルトFC", "psId": 8, "psName": "ポルト", "reqTech": 7, "reqIntel": 13, "potWt": 10, "curWt": 5, "cost6m": 8200, "cost1y": 15580, "cost2y": 30750, "rate6m": 0.37, "rate1y": 0.67, "rate2y": 1.0, "sum": 40, "max": 3, "min": -2, "campPot": 10, "campCur": 7, "campRate": 0.2, "campSum": 40, "campDiff": "", "desc": "攻守両面で技術力に定評があるクラブです。戦術面では多くは望めませんが技術的な才能を開花させてくれかもしれません。", "stats": [1, 0, 1, -2, -1, 3, 3, 2, 2, 3, 2, 2, 1, 0, 0, 2, 0, 2, 2, 0, 0, 0, 1, 1, 0, -1, 2, 0, 0, 0, 0, -1, 0, 1, 1, 2, 0, 0, 0, 0, 3, 1, 2, -1, -1, 1, 1, 2, 2, 1, 0, 0]}, {"no": 32, "name": "リスボンFC", "psId": 7, "psName": "ラゴス", "reqTech": 7, "reqIntel": 10, "potWt": 9, "curWt": 5, "cost6m": 6500, "cost1y": 12350, "cost2y": 24375, "rate6m": 0.55, "rate1y": 0.72, "rate2y": 1.0, "sum": 47, "max": 3, "min": -1, "campPot": 10, "campCur": 8, "campRate": 0.23, "campSum": 47, "campDiff": "", "desc": "技術面や理解面などの全般的な成長を目指すクラブです。偏りの無い練習でユーティリティプレーヤーを育成します。", "stats": [2, 2, 1, 1, 0, 2, 2, 0, 1, 3, 0, 0, 0, 1, 0, 2, 0, 1, 0, 1, 1, 0, 0, 2, -1, 0, 1, 1, 2, 1, 0, 1, 1, 1, 2, 0, 2, 2, 2, 0, 1, 0, 0, 0, -1, 3, 1, 1, 3, 2, 0, 0]}, {"no": 33, "name": "コインブラFC", "psId": 6, "psName": "コインブラ", "reqTech": 6, "reqIntel": 6, "potWt": 8, "curWt": 8, "cost6m": 2400, "cost1y": 4560, "cost2y": 9000, "rate6m": 0.83, "rate1y": 0.95, "rate2y": 1.0, "sum": 26, "max": 3, "min": -2, "campPot": 10, "campCur": 9, "campRate": 0.23, "campSum": 26, "campDiff": "", "desc": "広く浅く様々な技術を身につけることが可能です。どのポジションでも必要な基礎技術を全般的にアップさせる事が可能です。", "stats": [1, 1, 1, 0, 0, 1, 1, 0, 1, 2, -1, 1, 0, 0, -1, 1, 0, 1, 1, 0, 0, 0, 1, 2, -1, 0, 1, 0, 0, 2, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 2, 0, 0, -1, 2, -2, 3, 3, 0, 0, -2]}, {"no": 34, "name": "ベオグラードFC", "psId": 2, "psName": "マンチェスター", "reqTech": 9, "reqIntel": 9, "potWt": 9, "curWt": 5, "cost6m": 6900, "cost1y": 13110, "cost2y": 25875, "rate6m": 0.5, "rate1y": 0.83, "rate2y": 1.0, "sum": 46, "max": 4, "min": -3, "campPot": 10, "campCur": 7, "campRate": 0.23, "campSum": 46, "campDiff": "", "desc": "基本的なテクニックの育成には適しているようです。身体能力の成長は見込めませんが精神面が開花して帰ってくるでしょう。", "stats": [1, 0, 2, 0, 0, 2, 1, 2, 4, 1, 1, 0, 0, 0, -2, -3, 0, 2, 0, 0, 0, -1, 2, 0, 4, 4, 3, 4, 0, 1, 0, 0, 0, 0, 0, 2, 1, 0, 0, 0, 3, 0, 0, 0, 4, 3, 1, 3, 2, 0, 0, -1]}, {"no": 35, "name": "ブカレストFC", "psId": 4, "psName": "ミュンヘン", "reqTech": 8, "reqIntel": 11, "potWt": 6, "curWt": 9, "cost6m": 6300, "cost1y": 11970, "cost2y": 23625, "rate6m": 0.45, "rate1y": 0.83, "rate2y": 1.0, "sum": 49, "max": 5, "min": -2, "campPot": 10, "campCur": 9, "campRate": 0.2, "campSum": 49, "campDiff": "", "desc": "ロングフィードから相手守備陣の隙を突く攻撃は脅威です。パスセンス、ドリブルを磨くには最適といえます。", "stats": [0, 0, 2, 0, 0, 4, 2, 2, 4, 3, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 4, 4, 1, 2, 1, -2, 1, 2, 1, 0, 0, 0, 0, 3, 1, 0, 1, 1, 0, 5, 0, 0, -1, -1, 0, 1, 2, 2, 0, 0]}, {"no": 36, "name": "モスクワFC", "psId": 4, "psName": "ミュンヘン", "reqTech": 10, "reqIntel": 14, "potWt": 6, "curWt": 9, "cost6m": 12200, "cost1y": 23180, "cost2y": 45750, "rate6m": 0.28, "rate1y": 0.48, "rate2y": 1.0, "sum": 57, "max": 5, "min": -2, "campPot": 10, "campCur": 6, "campRate": 0.28, "campSum": 57, "campDiff": "", "desc": "的確な読みと鋭い反応でスーパーセーブを連発。鉄壁のガーディアンを育成してくれることでしょう。", "stats": [2, 3, 0, 5, 4, 2, 3, 0, 1, 0, -1, 1, 0, 2, 1, 2, 0, 0, 4, 0, -1, 0, 0, 1, 4, 1, 2, 1, 0, 0, 0, 5, 0, 0, 0, 0, 0, -1, -1, -1, -2, 4, 5, 0, -1, 0, 3, 3, 3, 3, 0, 0]}, {"no": 37, "name": "ブエノスアイレスFC", "psId": 7, "psName": "ラゴス", "reqTech": 18, "reqIntel": 21, "potWt": 5, "curWt": 10, "cost6m": 12800, "cost1y": 24320, "cost2y": 48000, "rate6m": 0.5, "rate1y": 0.8, "rate2y": 1.0, "sum": 64, "max": 5, "min": -2, "campPot": 10, "campCur": 9, "campRate": 0.2, "campSum": 64, "campDiff": "", "desc": "イマジネーション溢れるパスであらゆる戦術に精通しています。攻撃面を伸ばすなら安心して出せる名門クラブです。", "stats": [0, 0, 5, -1, 0, 1, 2, 1, 2, 2, 3, 3, 2, 2, 1, 3, 2, 3, -1, 2, 0, 2, 1, 4, 2, -1, 2, 1, 0, 1, 0, 0, -1, -2, 0, 2, 1, 2, 2, 3, 3, 2, 1, 1, -1, 0, 2, 2, 0, 4, 0, -1]}, {"no": 38, "name": "ボカFC", "psId": 8, "psName": "ポルト", "reqTech": 20, "reqIntel": 19, "potWt": 7, "curWt": 9, "cost6m": 14100, "cost1y": 26790, "cost2y": 52875, "rate6m": 0.33, "rate1y": 0.66, "rate2y": 1.0, "sum": 63, "max": 5, "min": -2, "campPot": 10, "campCur": 8, "campRate": 0.19, "campSum": 63, "campDiff": "", "desc": "南米でも有数の強豪クラブです。俊足ウィングに必要な能力が大きく伸びるでしょう。一方、守備面に関しては期待できません。", "stats": [0, 0, 5, -1, 0, 3, 1, 2, 1, 2, 3, 0, 2, 1, 0, 4, 3, 4, 0, 3, 1, 5, 3, 3, 0, -2, 3, 0, 0, 1, 0, 0, 0, -2, 1, 2, 3, 2, 0, 0, 3, 0, 1, 2, -1, 0, 0, 1, 3, 1, 0, 0]}, {"no": 39, "name": "モンテビデオFC", "psId": 1, "psName": "マドリード", "reqTech": 6, "reqIntel": 7, "potWt": 6, "curWt": 8, "cost6m": 3600, "cost1y": 6840, "cost2y": 13500, "rate6m": 0.56, "rate1y": 0.88, "rate2y": 1.0, "sum": 34, "max": 3, "min": -1, "campPot": 10, "campCur": 6, "campRate": 0.2, "campSum": 34, "campDiff": "", "desc": "攻守ともに特筆するほどの能力アップは望めませんが短期間で基礎能力をつけたいのなら適しているかもしれません。", "stats": [1, 1, 3, 0, 0, 1, 3, 0, 1, 0, 0, 2, 0, 0, 3, 0, 0, 1, 2, 0, 0, 0, 2, 0, 0, -1, 2, 0, 1, 0, 1, 0, 2, 2, 1, 0, 0, 0, 0, 0, 0, 3, 0, 0, -1, -1, -1, 3, 1, 2, 0, 0]}, {"no": 40, "name": "メデジンFC", "psId": 3, "psName": "ミラノ", "reqTech": 10, "reqIntel": 11, "potWt": 10, "curWt": 6, "cost6m": 8200, "cost1y": 15580, "cost2y": 30750, "rate6m": 0.45, "rate1y": 0.75, "rate2y": 1.0, "sum": 56, "max": 5, "min": -1, "campPot": 10, "campCur": 6, "campRate": 0.2, "campSum": 56, "campDiff": "", "desc": "堅い守備でコロンビアでは敵無しといわれるクラブです。成功すれば守備的な潜在能力を目覚めさせることができるでしょう。", "stats": [3, 2, 1, -1, -1, 0, 3, 1, 2, 0, 1, 2, 0, 2, 0, 3, 3, 0, 3, -1, 0, 0, 1, 3, 5, 0, 3, 1, 0, 2, 0, 0, 3, 3, 2, 0, 0, 0, 1, 0, 3, 2, 1, 3, -1, 0, 0, 1, 1, 0, 0, -1]}, {"no": 41, "name": "ボゴタFC", "psId": 2, "psName": "マンチェスター", "reqTech": 9, "reqIntel": 7, "potWt": 8, "curWt": 7, "cost6m": 4100, "cost1y": 7790, "cost2y": 15375, "rate6m": 0.6, "rate1y": 0.83, "rate2y": 1.0, "sum": 43, "max": 3, "min": -1, "campPot": 10, "campCur": 7, "campRate": 0.23, "campSum": 43, "campDiff": "", "desc": "サッカーの基本技術の習得が期待できます。エレガントなボールコントロールをマスターできるかもしれません。", "stats": [1, 1, 1, 2, 1, 1, 3, 0, 3, 3, 0, 0, 1, 1, 2, 0, 1, 2, 0, 0, 0, 1, 2, 2, 3, 0, 2, -1, 0, 1, 0, 2, 0, 0, 0, 2, 1, 0, 0, 2, 0, 0, 0, 0, -1, 0, 0, 1, 3, 0, 0, 0]}, {"no": 42, "name": "サンチャゴFC", "psId": 7, "psName": "ラゴス", "reqTech": 10, "reqIntel": 7, "potWt": 8, "curWt": 7, "cost6m": 4800, "cost1y": 9120, "cost2y": 18000, "rate6m": 0.45, "rate1y": 0.75, "rate2y": 1.0, "sum": 43, "max": 4, "min": -2, "campPot": 10, "campCur": 7, "campRate": 0.2, "campSum": 43, "campDiff": "", "desc": "非常に攻撃的なプレイスタイルが特徴のクラブです。戦術眼とポストプレイの能力向上が顕著に表れるでしょう。", "stats": [0, 0, 4, 0, 0, 0, 0, 0, 1, 0, 0, 2, 0, 3, 2, 1, 0, 2, 0, 2, 3, 0, 0, 0, 3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 4, 2, 1, 0, 3, 0, 0, -1, -2, 0, -1, 3, 0, 2, 4]}, {"no": 43, "name": "アスンシオンFC", "psId": 0, "psName": "無難(ロス)", "reqTech": 8, "reqIntel": 12, "potWt": 9, "curWt": 6, "cost6m": 10600, "cost1y": 20140, "cost2y": 39750, "rate6m": 0.34, "rate1y": 0.56, "rate2y": 1.0, "sum": 53, "max": 5, "min": -2, "campPot": 10, "campCur": 7, "campRate": 0.2, "campSum": 53, "campDiff": "", "desc": "アグレッシブなＧＫを育てるには最適です。また、フリーキックの能力が上がることもこのクラブの特徴といえます。", "stats": [2, 1, 1, 4, 5, 0, 0, 3, 0, 2, 0, 0, 3, 1, 0, 3, 0, 1, 2, -1, 0, 0, 0, 0, 2, 0, 2, 1, 1, 0, 1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 2, -2, 5, 2, -1, 5, 0, 0]}, {"no": 44, "name": "サンパウロFC", "psId": 8, "psName": "ポルト", "reqTech": 23, "reqIntel": 22, "potWt": 6, "curWt": 10, "cost6m": 20600, "cost1y": 39140, "cost2y": 77250, "rate6m": 0.27, "rate1y": 0.68, "rate2y": 1.0, "sum": 69, "max": 5, "min": -3, "campPot": 10, "campCur": 7, "campRate": 0.13, "campSum": 69, "campDiff": "", "desc": "個人技を主体とした多彩な攻撃パターンの習得が期待できます。誇れるゴールゲッターとして帰ってきてくれるでしょう。", "stats": [0, 0, 5, -3, -2, 5, 4, 3, 5, 5, 3, 0, 4, 3, 0, 0, 1, 5, -3, 5, 1, 3, 5, 0, 1, 0, 4, 0, 0, 2, 0, -1, -1, 1, 2, 3, 5, 0, 2, 2, 5, -1, 0, 1, -1, -3, -3, -1, 3, -2, 2, 0]}, {"no": 45, "name": "リオデジャネイロFC", "psId": 7, "psName": "ラゴス", "reqTech": 20, "reqIntel": 20, "potWt": 6, "curWt": 10, "cost6m": 17200, "cost1y": 32680, "cost2y": 64500, "rate6m": 0.34, "rate1y": 0.72, "rate2y": 1.0, "sum": 70, "max": 5, "min": -3, "campPot": 10, "campCur": 6, "campRate": 0.15, "campSum": 70, "campDiff": "", "desc": "華麗な個人技と多彩な戦術でアグレッシブなサッカーをするクラブです。ドリブラーに必要な能力が大きく向上するでしょう。", "stats": [-1, 0, 4, -3, -2, 4, 5, 3, 5, 4, 3, 3, 2, 1, 0, 2, 1, 3, 0, 2, 1, 2, 4, 3, 2, 0, 3, 0, 0, 0, 0, 0, -1, 1, 2, 5, 3, 3, 1, 1, 3, -1, 0, 3, -1, -2, -3, -1, 4, -2, 1, 3]}, {"no": 46, "name": "ベロオリゾンテFC", "psId": 1, "psName": "マドリード", "reqTech": 9, "reqIntel": 11, "potWt": 6, "curWt": 10, "cost6m": 6100, "cost1y": 11590, "cost2y": 22875, "rate6m": 0.32, "rate1y": 0.64, "rate2y": 1.0, "sum": 34, "max": 3, "min": -2, "campPot": 10, "campCur": 10, "campRate": 0.2, "campSum": 34, "campDiff": "", "desc": "傑出した能力の向上は望めませんが攻撃に必要な基礎能力を確実にアップさせることはできるでしょう。", "stats": [0, 0, 3, -2, -2, 2, 3, 1, 2, 2, 0, 1, 1, 2, 0, 0, 0, 3, 0, 2, 1, 2, 1, 1, 0, 0, 0, 0, 0, 2, 0, 0, -1, 0, 1, 2, 2, 0, 0, 0, 3, 0, 0, 2, -1, -1, -1, 1, 2, 0, 0, 0]}, {"no": 47, "name": "ポルトアレグレFC", "psId": 7, "psName": "ラゴス", "reqTech": 12, "reqIntel": 13, "potWt": 8, "curWt": 7, "cost6m": 8900, "cost1y": 16910, "cost2y": 33375, "rate6m": 0.45, "rate1y": 0.75, "rate2y": 1.0, "sum": 56, "max": 4, "min": -2, "campPot": 10, "campCur": 5, "campRate": 0.2, "campSum": 56, "campDiff": "", "desc": "ブラジルらしく攻撃面が強く個人技を生かしたサッカースタイルです。高速ドリブラーの育成には適していますね。", "stats": [0, 0, 3, -2, -2, 3, 2, 3, 3, 3, 1, 2, 2, 0, 1, 0, 3, 4, -2, 3, 2, 1, 3, 0, 1, 0, 2, 0, 1, 1, 1, 0, -1, 1, 1, 3, 4, 0, 1, 1, 3, 0, 0, 2, -1, -1, -1, 0, 2, 0, 0, 3]}, {"no": 48, "name": "サントスFC", "psId": 8, "psName": "ポルト", "reqTech": 18, "reqIntel": 24, "potWt": 7, "curWt": 9, "cost6m": 19400, "cost1y": 36860, "cost2y": 72750, "rate6m": 0.29, "rate1y": 0.62, "rate2y": 1.0, "sum": 73, "max": 5, "min": -3, "campPot": 10, "campCur": 8, "campRate": 0.13, "campSum": 73, "campDiff": "", "desc": "ブラジルリーグ屈指の強豪クラブです。柔らかいボールタッチと闘争本能を叩きこまれ攻撃面が飛躍的に成長します。", "stats": [0, 0, 5, -2, -3, 4, 3, 2, 4, 5, 2, 5, 4, 1, 0, 3, 0, 5, -3, 3, 3, 5, 3, 0, 0, 0, 4, 1, 2, 2, 2, 0, -1, 3, 1, 3, 5, 1, 1, 1, 4, 0, 0, 1, -1, -3, -3, -1, 2, -1, 0, 1]}, {"no": 49, "name": "ロサンゼルスFC", "psId": 0, "psName": "無難(ロス)", "reqTech": 8, "reqIntel": 10, "potWt": 7, "curWt": 8, "cost6m": 5200, "cost1y": 9880, "cost2y": 19500, "rate6m": 0.72, "rate1y": 0.9, "rate2y": 1.0, "sum": 54, "max": 5, "min": -2, "campPot": 10, "campCur": 8, "campRate": 0.3, "campSum": 54, "campDiff": "", "desc": "発足間もないクラブですが先進的な練習方法を取り入れた選手育成には他クラブからも注目されてます。", "stats": [3, 2, 1, -1, -2, 1, 0, 0, 0, 0, 0, 1, 2, 1, 0, 2, 2, 5, 5, 0, 0, 0, 1, 0, -1, 3, 5, -2, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, -2, 4, 1, 3, 2, 2, 2, 2, 2, 4, 2, 2]}, {"no": 50, "name": "メキシコシティFC", "psId": 1, "psName": "マドリード", "reqTech": 10, "reqIntel": 8, "potWt": 7, "curWt": 8, "cost6m": 5700, "cost1y": 10830, "cost2y": 21375, "rate6m": 0.45, "rate1y": 0.75, "rate2y": 1.0, "sum": 58, "max": 4, "min": -2, "campPot": 10, "campCur": 6, "campRate": 0.2, "campSum": 58, "campDiff": "", "desc": "過去に世界的なＧＫを排出している中米の古豪クラブで、反応の鋭いＧＫを育成する練習方法は今も受け継がれています。", "stats": [3, 3, 1, 3, 4, 0, 3, 0, 0, 0, 0, 0, 0, 4, 0, 2, 0, 0, 2, 0, -1, 0, 0, 2, 0, 0, 3, 0, 3, 4, 2, 3, 0, 0, 0, 0, 2, 0, 2, 2, -2, 3, 0, 0, -1, 0, 0, 3, 1, 4, 0, 3]}, {"no": 51, "name": "アカプルコFC", "psId": 8, "psName": "ポルト", "reqTech": 4, "reqIntel": 7, "potWt": 9, "curWt": 6, "cost6m": 4200, "cost1y": 7980, "cost2y": 15750, "rate6m": 0.45, "rate1y": 0.75, "rate2y": 1.0, "sum": 51, "max": 3, "min": -2, "campPot": 10, "campCur": 6, "campRate": 0.2, "campSum": 51, "campDiff": "", "desc": "守備意識が強いようですがサイドバックの攻撃参加も積極的に行います。その面から走力や判断力の向上も期待できるようです。", "stats": [1, 3, 0, 2, 2, 0, 3, 0, 2, 2, 0, 0, 0, 2, 2, 0, 3, 2, 2, 1, 0, 0, 2, 0, 0, 0, 3, 0, 1, 0, 1, 1, 2, 2, 0, 0, 1, 0, 2, 2, -2, 2, 0, 0, -1, 0, 0, 2, 1, 3, 0, 2]}]};
+
+const state = {
+  search: "",
+  minPot: 0,
+  focusIdx: -1,
+  sortKey: "no",
+  sortDir: "asc",
+  expandedNo: null,
+  cmpA: 0,
+  cmpB: 1,
+  diffOnly: false,
+  period: "2y",
+};
+
+const YAOUNDE_CAMP_OVR = { 17: 1, 22: 2, 23: 3, 36: 1 };
+
+function effectiveStat(club, idx) {
+  if (state.period === "camp" && club.no === 0 && idx in YAOUNDE_CAMP_OVR) {
+    return YAOUNDE_CAMP_OVR[idx];
+  }
+  return club.stats[idx];
+}
+
+function fmtStatWithPot(club, idx) {
+  const s8 = effectiveStat(club, idx);
+  const base = fmtSigned(s8);
+  if (s8 <= 0) return base;
+  const pot = (state.period === "camp") ? club.campPot : club.potWt;
+  const rate = (state.period === "camp")
+    ? club.campRate
+    : (state.period === "1y" ? club.rate1y : (state.period === "6m" ? club.rate6m : club.rate2y));
+  const eff = Math.round(s8 * (pot / 10) * rate * 10) / 10;
+  return `${base}<span class="pot-est">(+${eff})</span>`;
+}
+
+function hmClass(val) {
+  if (val >= 5) return "hm-5";
+  if (val === 4) return "hm-4";
+  if (val === 3) return "hm-3";
+  if (val === 2) return "hm-2";
+  if (val === 1) return "hm-1";
+  if (val === 0) return "hm-0";
+  if (val === -1) return "hm-m1";
+  if (val === -2) return "hm-m2";
+  if (val === -3) return "hm-m3";
+  return "hm-m4";
+}
+function wtBadge(val, kind) {
+  const tier = val >= 10 ? "hi" : (val >= 8 ? "mid" : "lo");
+  return `<span class="wt-badge wt-${kind}-${tier}">${val}</span>`;
+}
+function fmtSigned(v) { return v > 0 ? `+${v}` : `${v}`; }
+function fmtCost(man) {
+  if (man >= 10000) {
+    const oku = Math.floor(man / 10000);
+    const rem = man % 10000;
+    return rem ? `${oku}億${String(rem).padStart(4, "0")}万` : `${oku}億`;
+  }
+  return `${man}万`;
+}
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+});
+function switchTab(tabName) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabName}`));
+}
+
+const focusSel = document.getElementById("focusStat");
+DB.abilities.forEach(ab => {
+  const opt = document.createElement("option");
+  opt.value = ab.idx;
+  opt.textContent = `[${ab.cat}] ${ab.name}`;
+  focusSel.appendChild(opt);
+});
+
+const selA = document.getElementById("selA");
+const selB = document.getElementById("selB");
+DB.clubs.forEach(c => {
+  const label = `No.${c.no} ${c.name} (潜${c.potWt}/現${c.curWt}, ${c.psName}, 計${fmtSigned(c.sum)})`;
+  const oA = document.createElement("option"); oA.value = c.no; oA.textContent = label;
+  const oB = document.createElement("option"); oB.value = c.no; oB.textContent = label;
+  selA.appendChild(oA); selB.appendChild(oB);
+});
+selA.value = state.cmpA;
+selB.value = state.cmpB;
+
+document.getElementById("searchInput").addEventListener("input", e => {
+  state.search = e.target.value.trim().toLowerCase();
+  renderTable();
+});
+document.getElementById("potFilter").addEventListener("change", e => {
+  state.minPot = Number(e.target.value);
+  renderTable();
+});
+focusSel.addEventListener("change", e => {
+  state.focusIdx = Number(e.target.value);
+  if (state.focusIdx >= 0) { state.sortKey = "focus"; state.sortDir = "desc"; }
+  else if (state.sortKey === "focus") { state.sortKey = "no"; state.sortDir = "asc"; }
+  renderTable();
+});
+document.getElementById("periodSel").addEventListener("change", e => {
+  state.period = e.target.value;
+  renderTable();
+  renderCompare();
+});
+document.getElementById("resetFilters").addEventListener("click", () => {
+  state.search = ""; state.minPot = 0; state.focusIdx = -1; state.sortKey = "no"; state.sortDir = "asc";
+  state.period = "2y";
+  document.getElementById("searchInput").value = "";
+  document.getElementById("potFilter").value = "0";
+  focusSel.value = "-1";
+  document.getElementById("periodSel").value = "2y";
+  renderTable();
+  renderCompare();
+});
+
+document.querySelectorAll("th.sortable").forEach(th => {
+  th.addEventListener("click", () => {
+    const k = th.dataset.key;
+    if (state.sortKey === k) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+    else {
+      state.sortKey = k;
+      state.sortDir = (k === "no" || k === "name" || k === "psId" || k === "cost6m" || k === "cost2y") ? "asc" : "desc";
+    }
+    renderTable();
+  });
+});
+
+function renderDetailHtml(club) {
+  const cats = [];
+  const catMap = new Map();
+  DB.abilities.forEach(ab => {
+    if (!catMap.has(ab.cat)) { const l = []; catMap.set(ab.cat, l); cats.push([ab.cat, l]); }
+    catMap.get(ab.cat).push(ab);
+  });
+  let html = `<div class="detail-desc"><strong>公式説明：</strong>${esc(club.desc)}</div>`;
+  const diffNote = club.campDiff
+    ? ` ｜ <strong>キャンプ時補正変化：</strong>${esc(club.campDiff)}（キャンプ計 ${fmtSigned(club.campSum)}）`
+    : ` ｜ 52能力補正は留学と同一`;
+  html += `<div class="camp-banner"><strong>プレイスタイル(仮称)：</strong><code>${club.psId}</code> ${esc(club.psName)} ｜ <strong>海外キャンプ：</strong>潜在重視 <strong>${club.campPot}</strong> / 現在重視 <strong>${club.campCur}</strong> / 倍率 <strong>${club.campRate.toFixed(2)}</strong>${diffNote}</div>`;
+  cats.forEach(([catName, list]) => {
+    html += `<div class="cat-block"><div class="cat-title">${esc(catName)}</div><div class="stat-grid">`;
+    list.forEach(ab => {
+      const v = effectiveStat(club, ab.idx);
+      html += `<div class="stat-cell ${hmClass(v)}"><span>${esc(ab.name)}</span><span>${fmtStatWithPot(club, ab.idx)}</span></div>`;
+    });
+    html += `</div></div>`;
+  });
+  return html;
+}
+
+function renderTable() {
+  const focusTh = document.getElementById("focusColHeader");
+  if (state.focusIdx >= 0) { focusTh.style.display = ""; focusTh.textContent = DB.abilities[state.focusIdx].name; }
+  else { focusTh.style.display = "none"; }
+
+  document.querySelectorAll("th.sortable").forEach(th => {
+    th.classList.remove("sort-asc", "sort-desc");
+    if (th.dataset.key === state.sortKey) th.classList.add(state.sortDir === "asc" ? "sort-asc" : "sort-desc");
+  });
+
+  let list = DB.clubs.filter(c => {
+    if (c.potWt < state.minPot) return false;
+    if (state.search && !(c.name + " " + c.psName + " " + c.desc).toLowerCase().includes(state.search)) return false;
+    return true;
+  });
+
+  list.sort((a, b) => {
+    let va = (state.sortKey === "focus" && state.focusIdx >= 0) ? a.stats[state.focusIdx] : a[state.sortKey];
+    let vb = (state.sortKey === "focus" && state.focusIdx >= 0) ? b.stats[state.focusIdx] : b[state.sortKey];
+    let cmp = (typeof va === "string") ? va.localeCompare(vb, "ja") : (va - vb);
+    if (cmp === 0) cmp = a.no - b.no;
+    return state.sortDir === "asc" ? cmp : -cmp;
+  });
+
+  document.getElementById("countBadge").textContent = `${list.length} / ${DB.clubs.length} 件`;
+  const tbody = document.getElementById("clubTbody");
+  tbody.innerHTML = "";
+  const colSpan = state.focusIdx >= 0 ? 16 : 15;
+
+  list.forEach(c => {
+    const tr = document.createElement("tr");
+    tr.className = "club-row" + (state.expandedNo === c.no ? " expanded" : "");
+    const plus = [], minus = [];
+    DB.abilities.forEach((ab, i) => {
+      const v = effectiveStat(c, i);
+      if (v >= 3) plus.push({ idx: i, name: ab.name, v });
+      else if (v <= -2) minus.push({ idx: i, name: ab.name, v });
+    });
+    plus.sort((x, y) => y.v - x.v);
+    minus.sort((x, y) => x.v - y.v);
+    const badgesHtml = [
+      ...plus.slice(0, 4).map(p => `<span class="badge ${hmClass(p.v)}">${esc(p.name)} ${fmtStatWithPot(c, p.idx)}</span>`),
+      ...minus.slice(0, 2).map(m => `<span class="badge ${hmClass(m.v)}">${esc(m.name)} ${fmtSigned(m.v)}</span>`),
+    ].join("");
+    const focusTd = state.focusIdx >= 0
+      ? `<td class="center"><span class="badge ${hmClass(effectiveStat(c, state.focusIdx))}">${fmtStatWithPot(c, state.focusIdx)}</span></td>`
+      : "";
+
+    tr.innerHTML = `
+      <td class="center">${c.no}</td>
+      <td class="club-title">${esc(c.name)}</td>
+      <td class="center td-pot">${wtBadge(c.potWt, "pot")}</td>
+      <td class="center td-cur">${wtBadge(c.curWt, "cur")}</td>
+      <td class="center"><span class="ps-tag">${c.psId}:${esc(c.psName)}</span></td>
+      <td class="center">${c.reqTech}</td>
+      <td class="center">${c.reqIntel}</td>
+      <td class="num">${fmtCost(c.cost6m)}</td>
+      <td class="num">${fmtCost(c.cost2y)}</td>
+      <td class="num">${c.rate6m.toFixed(2)}</td>
+      <td class="num">${c.rate1y.toFixed(2)}</td>
+      <td class="num"><strong>${c.campRate.toFixed(2)}</strong><span class="camp-sub"> (現${c.campCur})</span></td>
+      <td class="num"><strong>${fmtSigned(c.sum)}</strong></td>
+      ${focusTd}
+      <td><div class="badge-list">${badgesHtml}</div></td>
+      <td class="center" style="white-space:nowrap;">
+        <button class="btn-small set-a">A</button>
+        <button class="btn-small set-b">B</button>
+      </td>
+    `;
+    tr.addEventListener("click", e => {
+      if (e.target.closest("button")) return;
+      state.expandedNo = (state.expandedNo === c.no) ? null : c.no;
+      renderTable();
+    });
+    tr.querySelector(".set-a").addEventListener("click", () => { state.cmpA = c.no; selA.value = c.no; renderCompare(); switchTab("compare"); });
+    tr.querySelector(".set-b").addEventListener("click", () => { state.cmpB = c.no; selB.value = c.no; renderCompare(); switchTab("compare"); });
+    tbody.appendChild(tr);
+
+    if (state.expandedNo === c.no) {
+      const dtr = document.createElement("tr"); dtr.className = "detail-row";
+      const dtd = document.createElement("td"); dtd.colSpan = colSpan; dtd.innerHTML = renderDetailHtml(c);
+      dtr.appendChild(dtd); tbody.appendChild(dtr);
+    }
+  });
+}
+
+selA.addEventListener("change", e => { state.cmpA = Number(e.target.value); renderCompare(); });
+selB.addEventListener("change", e => { state.cmpB = Number(e.target.value); renderCompare(); });
+document.getElementById("diffOnlyChk").addEventListener("change", e => { state.diffOnly = e.target.checked; renderCompare(); });
+document.getElementById("swapBtn").addEventListener("click", () => {
+  const t = state.cmpA; state.cmpA = state.cmpB; state.cmpB = t;
+  selA.value = state.cmpA; selB.value = state.cmpB; renderCompare();
+});
+
+function renderSpecMini(el, c) {
+  el.innerHTML = `
+    <div><span>留学(潜 / 現)</span>${wtBadge(c.potWt, "pot")} ${wtBadge(c.curWt, "cur")}</div>
+    <div><span>必要(技/理) ｜ スタイル</span><strong>${c.reqTech} / ${c.reqIntel}</strong> ｜ <span class="ps-tag" style="display:inline-block;">${c.psId}:${esc(c.psName)}</span></div>
+    <div><span>キャンプ(潜/現/倍)</span><strong>${c.campPot} / ${c.campCur} / ${c.campRate.toFixed(2)}</strong></div>
+    <div><span>半年 (倍率)</span><strong>${fmtCost(c.cost6m)} (${c.rate6m.toFixed(2)})</strong></div>
+    <div><span>1年 (倍率)</span><strong>${fmtCost(c.cost1y)} (${c.rate1y.toFixed(2)})</strong></div>
+    <div><span>2年 / 52計</span><strong>${fmtCost(c.cost2y)} / ${fmtSigned(c.sum)}</strong></div>
+  `;
+}
+
+function renderCompare() {
+  const a = DB.clubs.find(c => c.no === state.cmpA) || DB.clubs[0];
+  const b = DB.clubs.find(c => c.no === state.cmpB) || DB.clubs[1];
+  renderSpecMini(document.getElementById("specA"), a);
+  renderSpecMini(document.getElementById("specB"), b);
+  document.getElementById("descA").textContent = a.desc + (a.campDiff ? ` 【キャンプ時: ${a.campDiff}】` : "");
+  document.getElementById("descB").textContent = b.desc + (b.campDiff ? ` 【キャンプ時: ${b.campDiff}】` : "");
+  document.getElementById("cmpThA").textContent = a.name;
+  document.getElementById("cmpThB").textContent = b.name;
+
+  const tbody = document.getElementById("cmpTbody");
+  tbody.innerHTML = "";
+  DB.abilities.forEach(ab => {
+    const va = effectiveStat(a, ab.idx), vb = effectiveStat(b, ab.idx), diff = va - vb;
+    if (state.diffOnly && diff === 0) return;
+    const diffCls = diff > 0 ? "diff-pos" : (diff < 0 ? "diff-neg" : "diff-zero");
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td style="color:var(--muted);font-size:12px;">${esc(ab.cat)}</td>
+      <td><strong>${esc(ab.name)}</strong></td>
+      <td class="center"><span class="badge ${hmClass(va)}">${fmtStatWithPot(a, ab.idx)}</span></td>
+      <td class="center"><span class="badge ${hmClass(vb)}">${fmtStatWithPot(b, ab.idx)}</span></td>
+      <td class="center ${diffCls}">${fmtSigned(diff)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+renderTable();
+renderCompare();
+</script>
+</body>
+</html>

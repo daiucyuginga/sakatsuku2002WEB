@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://daiucyuginga.github.io/sakatsuku2002WEB/sitemap.xml

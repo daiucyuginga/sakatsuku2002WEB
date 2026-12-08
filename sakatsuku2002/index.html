@@ -460,6 +460,7 @@
         <li><strong>知力成功補正（理解系）</strong>：後半28項目（<code>勘・読み</code>〜<code>4-3-3</code>）に適用。</li>
         <li><strong>知力判定（必要理解）の対象</strong>：勘・読みや戦術理解ではなく、<strong>選手自身の本職ポジション適性（GK／CDF／SDF／DMF／OMF／FW適性）1項目のみ</strong>。</li>
         <li><strong>判定値の計算</strong>：体力・知力とも各対象能力の <code>(現在の段階 ＋ 限界値の段階) ÷ 2</code> を使用（若手でも限界値が高ければ成功しやすい）。</li>
+        <li><strong>技術スコアの計算</strong>：ポジション別の対象能力（GK=2項目／DMF・OMF=3項目／CDF・SDF・FW=4項目）の <code>現在段階(0〜31) ＋ 限界段階(0〜31)</code> をすべて合計し、<code>合計 ÷ 項目数（切り捨て）÷ 2（切り捨て）</code> した値が技術スコアになります。</li>
         <li><strong>全52留学先共通</strong>：留学先ごとの要求ポジション分岐はなく、どの留学先でも選手自身の本職ポジションで判定されます。</li>
         <li><strong>成功率（スコア - 必要レベル）</strong>：<code>+1</code>以上＝<strong>100%</strong> ／ <code>0〜-1</code>＝<strong>75%</strong> ／ <code>-2〜-4</code>＝<strong>50%</strong> ／ <code>-5〜-7</code>＝<strong>25%</strong> ／ <code>-8</code>以下＝<strong>2%</strong></li>
         <li><strong>※100%でも約1%失敗する仕様</strong>：内部の乱数判定が <code>0〜100</code>（101通り）を返すのに対し、体力判定は <code>乱数 &lt; 100</code> のため上限が <strong><code>100/101</code>（約99.01%）</strong>（誰であれ約0.99%で体力失敗する）。知力判定は <code>乱数 &lt;= 100</code> のため本当に <strong>100%</strong>。</li>
@@ -489,6 +490,22 @@
         <li><strong>OMF</strong>：ドリブル、キープ力、キック精度</li>
         <li><strong>FW</strong>：シュート、ドリブル、ヘディング、走力</li>
       </ul>
+
+      <h2 class="guide-h2">知力判定（＝ポジション適性）の育成方法</h2>
+      <p>留学の知力判定で使われるポジション適性（GK〜FW）を、通常練習で上げるための仕様です。</p>
+      <table class="guide-table">
+        <thead>
+          <tr>
+            <th>練習メニュー</th>
+            <th>ポジション適性（GK〜FW）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>システム練習 / 戦術練習</strong></td><td>配置不問で全6種が上昇（本職 10／他5種 4）</td></tr>
+          <tr><td><strong>ポジション別練習</strong></td><td>配置不問で<strong>指定ポジションのみ</strong>上昇（重み 12）</td></tr>
+          <tr><td><strong>個別プレイスタイル</strong></td><td><strong>上がらない</strong>（対象外・自然減のみ）</td></tr>
+        </tbody>
+      </table>
 
       <h2 class="guide-h2">秘書コメントの目安（実際の成功率とのズレ）</h2>
       <ul>
@@ -538,31 +555,6 @@
           <tr><td class="center">8</td><td><strong>ポルト</strong></td><td>ポルト、サントス、サンパウロ、ボカ、ヨハネスバーグ、アカプルコ</td><td>4 ミュンヘン</td></tr>
         </tbody>
       </table>
-
-      <h2 class="guide-h2">留学費用計算</h2>
-      <ul>
-        <li><strong>半年</strong>：<code>単価 × 100万円</code> ／ <strong>1年</strong>：<code>単価 × 190万円</code> ／ <strong>2年</strong>：<code>単価 × 375万円</code></li>
-      </ul>
-
-      <h2 class="guide-h2">知力判定（＝ポジション適性）の育成方法</h2>
-      <p>留学の知力判定で使われるポジション適性（GK〜FW）を、通常練習で上げるための仕様と補正ルールです。</p>
-      <table class="guide-table">
-        <thead>
-          <tr>
-            <th>練習メニュー</th>
-            <th>ポジション適性（GK〜FW）</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td><strong>システム練習 / 戦術練習</strong></td><td>配置不問で全6種が上昇（本職 10／他5種 4）</td></tr>
-          <tr><td><strong>ポジション別練習</strong></td><td>配置不問で<strong>指定ポジションのみ</strong>上昇（重み 12）</td></tr>
-          <tr><td><strong>個別プレイスタイル</strong></td><td><strong>上がらない</strong>（対象外・自然減のみ）</td></tr>
-        </tbody>
-      </table>
-      <ul>
-        <li><strong>配置不問で上昇</strong>：通常練習でポジション適性（GK〜FW）を上げたい場合、そのポジションに選手を配置しておく必要はありません（本職を参照して配分されます）。</li>
-        <li><strong>監督補正（通常練習）と相性補正（留学）</strong>：通常練習では練習種別に応じた監督能力値から <code>1.0 + (能力値 - 16) ÷ 16</code> の監督補正が掛かります。留学・キャンプでは代わりに隠しタイプ（<code>0〜8</code>）の相性補正（<code>0.6875〜1.25倍</code>）が現在能力の上昇量に掛かります。</li>
-      </ul>
     </div>
   </section>
 </main>

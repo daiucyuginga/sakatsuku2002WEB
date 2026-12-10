@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="サカつく2002 全16成長タイプの肉体・精神成長ペースと加齢減衰カーブ、減衰計算式、年齢別成長コメントを確認できるインタラクティブグラフ。">
+<meta property="og:site_name" content="ゲーム攻略データベース＆ツール集">
+<meta property="og:title" content="サカつく2002 成長・減衰グラフ">
+<meta property="og:description" content="全16成長タイプの肉体・精神成長ペースと加齢減衰カーブ、減衰計算式、年齢別成長コメントを確認できるインタラクティブグラフ。">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://daiucyuginga.github.io/sakatsuku2002WEB/growth/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<title>サカつく2002 成長・減衰グラフ</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --border: #dce2ea;
+    --text: #1e293b;
+    --muted: #64748b;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --ok: #059669;
+    --ok-soft: #ecfdf5;
+    --row-hover: #f8fafc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Yu Gothic UI", "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    font-size: 14px;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: #fff;
+    padding: 18px 24px 0;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+  }
+  .header-inner { max-width: 1480px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
+  .subtitle { margin: 0 0 14px; font-size: 12px; color: #cbd5e1; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab-btn {
+    border: none;
+    background: rgba(255,255,255,0.12);
+    color: #e2e8f0;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s, color 0.15s;
+  }
+  .tab-btn:hover { background: rgba(255,255,255,0.22); }
+  .tab-btn.active { background: var(--bg); color: var(--accent); }
+  main { max-width: 1480px; margin: 18px auto 40px; padding: 0 16px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  h2 { margin: 0 0 10px; font-size: 16px; border-left: 4px solid var(--accent); padding-left: 10px; }
+  h3 { margin: 14px 0 8px; font-size: 14px; color: #0f172a; }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+  .ctrl-group { display: flex; flex-direction: column; gap: 4px; }
+  .ctrl-group label { font-size: 11px; font-weight: 700; color: var(--muted); }
+  select, input[type="number"] {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .kpi {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .kpi .k-label { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .kpi .k-val { font-size: 16px; font-weight: 700; margin-top: 2px; color: #0f172a; }
+  .kpi .k-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .kpi.danger { background: var(--danger-soft); border-color: #fecaca; }
+  .kpi.danger .k-val { color: var(--danger); }
+  .comment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .comment-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .comment-box h3 { margin: 0 0 8px; font-size: 13.5px; color: #0f172a; }
+  .comment-list { margin: 0; padding: 0; list-style: none; font-size: 12.5px; }
+  .comment-list li {
+    display: flex;
+    gap: 8px;
+    padding: 5px 8px;
+    border-bottom: 1px dashed #e2e8f0;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .comment-list li:hover { background: var(--accent-soft); }
+  .comment-list li.active-stage { background: #dbeafe; font-weight: 600; }
+  .comment-list li:last-child { border-bottom: none; }
+  .c-stage {
+    flex: 0 0 auto;
+    font-weight: 700;
+    color: var(--accent);
+    min-width: 92px;
+  }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: center; vertical-align: middle; }
+  th { background: #f1f5f9; font-weight: 700; color: #334155; white-space: nowrap; }
+  td.left, th.left { text-align: left; }
+  tr:hover td { background: var(--row-hover); }
+  .retired-col { background: #fef2f2 !important; color: #991b1b; }
+  .retired-row td { background: #fef2f2; color: #991b1b; }
+  .peak-cell { background: #dcfce7 !important; color: #166534; font-weight: 700; }
+  .high-cell { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+  .zero-cell { color: #94a3b8; }
+  .decay-hi { background: #fee2e2; color: #b91c1c; font-weight: 700; }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .badge-blue { background: var(--accent-soft); color: var(--accent); }
+  .badge-red { background: var(--danger-soft); color: var(--danger); }
+  .badge-green { background: var(--ok-soft); color: var(--ok); }
+  .formula-box {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 13px;
+    overflow-x: auto;
+    margin: 8px 0 12px;
+    white-space: pre;
+  }
+  .note {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    padding: 10px 12px;
+    border-radius: 0 6px 6px 0;
+    margin: 10px 0;
+    font-size: 13px;
+  }
+  .warn-note {
+    background: var(--danger-soft);
+    border-left: 4px solid var(--danger);
+    padding: 10px 12px;
+    border-radius: 0 6px 6px 0;
+    margin: 10px 0;
+    font-size: 13px;
+  }
+  .chart-wrap { width: 100%; overflow-x: auto; margin-top: 10px; }
+  svg.curve { width: 100%; min-width: 760px; height: 320px; display: block; background: #fff; border: 1px solid var(--border); border-radius: 8px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; font-size: 12px; color: #334155; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .swatch { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <h1>サカつく2002 成長・減衰グラフ</h1>
+    <p class="subtitle" style="padding-bottom:14px; margin-bottom:0;">全16成長タイプの成長ペース・加齢減衰カーブ ／ 満40歳 強制引退仕様対応</p>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+      <h2>成長・減衰カーブ インタラクティブ比較（16歳〜45歳）</h2>
+      <div class="controls">
+        <div class="ctrl-group">
+          <label for="sel-phys">肉体成長タイプ</label>
+          <select id="sel-phys"></select>
+        </div>
+        <div class="ctrl-group">
+          <label for="sel-ment">精神成長タイプ</label>
+          <select id="sel-ment"></select>
+        </div>
+        <div class="ctrl-group">
+          <label for="inp-age">注目年齢（マーカー）</label>
+          <input id="inp-age" type="number" min="16" max="45" value="18" style="width:90px;">
+        </div>
+        <div class="ctrl-group" style="margin-left:auto;">
+          <label for="chk-show-chart">グラフ表示</label>
+          <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--text); cursor:pointer; padding:6px 0;">
+            <input id="chk-show-chart" type="checkbox" checked> グラフを表示する
+          </label>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="sim-kpis"></div>
+
+      <div id="sim-chart-container">
+        <div class="chart-wrap">
+          <svg id="curve-svg" class="curve" viewBox="0 0 920 320"></svg>
+        </div>
+        <div class="legend">
+          <label class="legend-item" style="cursor:pointer;"><input type="checkbox" id="chk-gp" checked><span class="swatch" style="background:#2563eb;"></span>肉体成長 (0〜9)</label>
+          <label class="legend-item" style="cursor:pointer;"><input type="checkbox" id="chk-gm" checked><span class="swatch" style="background:#059669;"></span>精神成長 (0〜9)</label>
+          <label class="legend-item" style="cursor:pointer;"><input type="checkbox" id="chk-dp" checked><span class="swatch" style="background:#dc2626; border-bottom:2px dashed #dc2626;"></span>肉体減衰段階 (0〜9)</label>
+          <label class="legend-item" style="cursor:pointer;"><input type="checkbox" id="chk-dm" checked><span class="swatch" style="background:#d97706;"></span>精神減衰段階 (0〜9)</label>
+          <div class="legend-item"><span class="badge badge-red">赤帯（40歳〜）</span>満40歳で強制引退（内部テーブルのみ45歳まで保持）</div>
+        </div>
+      </div>
+
+      <div class="comment-grid" id="sim-comments"></div>
+    </div>
+
+    <div class="card">
+      <h2>加齢による能力減衰式と満40歳強制引退</h2>
+      <div class="formula-box">減衰量 Δ = -2 × (d² + 5)   （d = 減衰段階 0〜9,  cur = max(0, cur + Δ)）</div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 10px; font-size:12.5px;">
+        <span class="badge badge-blue">d=0: -10</span>
+        <span class="badge badge-blue">d=1: -12</span>
+        <span class="badge badge-blue">d=2: -18</span>
+        <span class="badge badge-blue">d=3: -28</span>
+        <span class="badge badge-blue">d=4: -42</span>
+        <span class="badge badge-blue">d=5: -60</span>
+        <span class="badge badge-blue">d=6: -82</span>
+        <span class="badge badge-red">d=7: -108</span>
+        <span class="badge badge-red">d=8: -138</span>
+        <span class="badge badge-red">d=9: -172</span>
+      </div>
+      <div class="warn-note">
+        <strong>満40歳 強制引退仕様</strong>：内部テーブル自体は 16〜45歳（30年分）まで定義されていますが、ゲーム仕様上 <strong>満40歳到達時に強制引退</strong> となるため、実プレイでは39歳までが育成・稼働限界となります。
+      </div>
+    </div>
+</main>
+
+<script>
+const DATA = {"type_map": [{"id": 0, "name": "超早熟", "grow_phys": 0, "grow_ment": 0, "decay_phys": 0, "decay_ment": 0}, {"id": 1, "name": "早熟A", "grow_phys": 0, "grow_ment": 0, "decay_phys": 1, "decay_ment": 1}, {"id": 2, "name": "早熟C", "grow_phys": 1, "grow_ment": 1, "decay_phys": 0, "decay_ment": 0}, {"id": 3, "name": "持続A", "grow_phys": 1, "grow_ment": 1, "decay_phys": 1, "decay_ment": 1}, {"id": 4, "name": "普通E", "grow_phys": 1, "grow_ment": 1, "decay_phys": 2, "decay_ment": 2}, {"id": 5, "name": "普通B", "grow_phys": 2, "grow_ment": 2, "decay_phys": 1, "decay_ment": 1}, {"id": 6, "name": "普通D", "grow_phys": 2, "grow_ment": 2, "decay_phys": 2, "decay_ment": 2}, {"id": 7, "name": "早熟B", "grow_phys": 2, "grow_ment": 2, "decay_phys": 3, "decay_ment": 3}, {"id": 8, "name": "普通A", "grow_phys": 2, "grow_ment": 2, "decay_phys": 4, "decay_ment": 4}, {"id": 9, "name": "晩成B", "grow_phys": 3, "grow_ment": 3, "decay_phys": 3, "decay_ment": 3}, {"id": 10, "name": "超晩成", "grow_phys": 4, "grow_ment": 4, "decay_phys": 4, "decay_ment": 4}, {"id": 11, "name": "普通C", "grow_phys": 5, "grow_ment": 5, "decay_phys": 5, "decay_ment": 5}, {"id": 12, "name": "特殊", "grow_phys": 6, "grow_ment": 6, "decay_phys": 6, "decay_ment": 6}, {"id": 13, "name": "晩成A", "grow_phys": 7, "grow_ment": 7, "decay_phys": 3, "decay_ment": 3}, {"id": 14, "name": "持続B", "grow_phys": 8, "grow_ment": 8, "decay_phys": 7, "decay_ment": 7}, {"id": 15, "name": "晩成C", "grow_phys": 9, "grow_ment": 9, "decay_phys": 8, "decay_ment": 8}], "tables": {"grow_phys": [[9, 9, 9, 9, 6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [6, 7, 9, 9, 9, 7, 7, 6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [4, 4, 5, 5, 5, 6, 7, 9, 9, 9, 9, 7, 6, 5, 5, 4, 4, 3, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0], [1, 2, 2, 2, 3, 3, 4, 5, 5, 6, 7, 9, 9, 9, 9, 7, 6, 5, 4, 4, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0], [1, 1, 1, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 6, 7, 9, 9, 9, 9, 9, 7, 7, 6, 6, 6, 6, 6, 6, 6, 6], [5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 9, 9, 9, 9, 9, 7, 7, 7, 7, 6, 6, 6, 6, 3, 2, 1, 1, 0, 0, 0], [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 1, 2, 2, 2, 3, 3, 9, 9, 9, 9, 9, 5, 5, 4, 4, 3, 2, 2, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0], [5, 5, 6, 7, 9, 9, 9, 9, 7, 6, 5, 4, 2, 3, 5, 9, 9, 9, 9, 5, 5, 4, 4, 3, 2, 1, 1, 0, 0, 0], [4, 7, 3, 9, 2, 9, 7, 4, 6, 3, 9, 4, 7, 3, 9, 2, 7, 5, 5, 4, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0]], "grow_ment": [[6, 7, 7, 8, 8, 8, 8, 7, 6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [5, 5, 5, 6, 6, 7, 8, 8, 8, 7, 7, 6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0], [2, 2, 3, 4, 4, 4, 5, 5, 5, 6, 7, 7, 8, 8, 8, 7, 6, 5, 5, 4, 4, 3, 3, 2, 1, 1, 0, 0, 0, 0], [0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 4, 5, 5, 6, 7, 8, 8, 8, 6, 6, 5, 5, 4, 4, 3, 2, 1, 1], [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8, 8, 8, 8, 8, 7, 7, 6], [5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7, 7, 7, 8, 8, 8, 8, 7, 7, 7, 7, 6, 6, 6, 6, 3, 2, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 8, 8, 8, 8, 8, 5, 5, 4, 4, 3, 2, 2, 2, 1, 1, 1, 0, 0], [2, 2, 3, 4, 5, 5, 6, 7, 7, 8, 8, 8, 7, 6, 5, 4, 2, 3, 5, 6, 8, 8, 8, 5, 5, 4, 4, 3, 2, 1], [3, 5, 5, 6, 4, 7, 3, 8, 2, 8, 7, 4, 6, 3, 8, 4, 7, 3, 8, 2, 7, 5, 5, 4, 3, 2, 1, 1, 0, 0]], "decay_phys": [[0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 9, 9], [0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 9], [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9], [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 8, 9, 9], [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 7, 8, 8, 8, 8], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 3, 3, 3, 4, 5, 5, 5, 5, 9, 9, 9, 9, 9], [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 9, 9, 9, 9, 9, 9, 9], [0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 5, 6, 7, 3, 1, 1, 1, 1, 4, 5, 6, 7, 8, 9, 9, 9, 9], [3, 3, 2, 1, 2, 6, 6, 0, 7, 5, 1, 2, 6, 2, 1, 5, 1, 5, 3, 5, 6, 8, 7, 7, 7, 7, 7, 7, 7, 7], [0, 0, 0, 0, 1, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6]], "decay_ment": [[0, 0, 1, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6], [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6], [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 3, 3, 3, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6, 6], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 4, 4, 5, 5, 5, 5, 5, 6, 6, 6], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 3, 3, 3, 4, 4, 5, 5, 5, 5, 5, 4, 5], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 2, 2, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 4, 4, 5, 6], [2, 3, 5, 4, 6, 3, 1, 4, 3, 6, 2, 5, 2, 2, 6, 6, 5, 3, 3, 1, 2, 4, 4, 2, 3, 1, 3, 3, 1, 3], [0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 2, 3, 4, 5, 6, 7, 8, 9, 0, 0, 1, 1, 1, 2, 2, 2, 2, 3, 4, 5]]}};
+const COMMENTS = [["成長のﾋﾟｰｸを迎えた期待の新人。", "まだ伸びる余地の有る期待の若手。", "成長のピークを過ぎた感はある。", "ピークは過ぎたが期待出来る。", "落ち着いたプレイを見せている。", "豊富な経験を生かした貴重な戦力。", "一線で戦うにはかなり厳しい。", "豊富な経験で若い選手をリード。"], ["成長が期待できる有望な若手選手。", "成長のピークで育成には最適期。", "依然として成長が見込める。", "ピークは過ぎた感が有る。安定期。", "ピークは過ぎ、ベテランの域。", "豊富な経験が生きる円熟期。", "既に一線で戦うには厳しい年齢。", "若い選手を経験でバックアップ。"], ["まだ経験が必要だが、将来は有望。", "爆発的な成長を見せている。", "今が正に成長のピーク。", "依然として成長を続ける。", "年齢的に成長は厳しいが円熟の域。", "成長には厳しいが、ベテランの域。", "激しさは失ったが経験でカバー。", "経験で後継者の育成に期待。"], ["これからが本格的な成長期。", "最近目に見える成長が目立つ。", "飲み込みの早さで飛躍的成長。", "まだまだ伸びる余地が有る。", "成長速度は鈍ったが円熟味で勝負。", "一線級は退いたが、経験でカバー。", "もはや年齢的な衰えは隠せない。", "経験を生かしクラブをまとめる。"], ["これからの将来性に期待できる。", "まだ経験が必要だが、将来は有望。", "最近目に見える成長が目立つ。", "今が正に肉体的な成長のピーク。", "ﾋﾟｰｸは過ぎたが衰えは感じない。", "豊富な経験を生かした貴重な戦力。", "もはや年齢的な衰えは隠せない。", "経験で後継者の育成に期待。"], ["まだ経験が必要だが、将来は有望。", "これからが本格的な成長期。", "最近目に見える成長が目立つ。", "安定した成長を続けている。", "ﾋﾟｰｸは過ぎたが、安定している。", "激しさは失ったが経験でカバー。", "経験を生かし様々な局面に対応。", "若い選手を指導できる豊富な経験。"], ["将来性はあるが伸び悩んでいる。", "成長がばらつくが今後に期待。", "経験をつむ事で更なる成長を期待。", "成長のピークで育成には最適期。", "ピークは過ぎたが衰えは感じない。", "パワーの減少が見え始めている。", "もはや年齢的な衰えは隠せない。", "経験を生かし、若手選手の見本に。"], ["成長が安定せず伸び悩んでいる。", "成長過程にあり、将来に期待。", "今が正に成長のピーク。", "ピークは過ぎた感が有る。安定期。", "成長には厳しいが、ベテランの域。", "すでにムリはできない年齢。", "既に一線で戦うには厳しい年齢。", "経験で後継者の育成に期待。"], ["まだ経験が必要だが、将来は有望。", "これからの将来性に期待できる。", "安定した成長を続けている。", "依然として肉体は成長を続ける。", "成長には厳しいが、ベテランの域。", "熟年だが成長過程。今後も期待。", "激しいプレイは厳しくなってきた。", "経験を生かした若手育成に期待。"], ["今は伸び悩んでいるが将来性有り。", "成長が期待できる有望な若手選手。", "経験と練習を重ね、更なる成長を。", "最近爆発的な成長を見せている。", "まだまだ伸びる余地が有る。", "最近パワーの減少が見え始める。", "経験を生かしたプレイに期待。", "経験を生かし若い選手をリード。"], ["将来性はあるが伸び悩む若手。", "少し伸び悩んでいるが今後に期待。", "少し伸び悩んでいるが今後に期待。", "これからが本格的な成長期。", "熟年だが今が正に成長のピーク。", "成長と共に熟練を迎えるベテラン。", "経験も豊富なベテラン選手。", "経験を生かし若い選手をリード。"], ["成長が期待できる有望な若手選手。", "経験を重ねて更なる成長を期待。", "安定した成長を続けている。", "成長のピークで育成には最適期。", "更なる鍛練で、一層の伸びを期待。", "依然として成長を遂げている。", "今だ成長が見られる驚異的肉体。", "まだ伸びが見られる神の域の成長。"], ["現在伸び悩んでいるが将来性あり。", "これからが本格的な成長期。", "急激的な成長はないが安定。", "少し衰えが。より練習が必要。", "落ち着いたプレイを見せている。", "成長には厳しいが、ベテランの域。", "一線で戦うにはかなり厳しい。", "経験を生かしてクラブに貢献する。"], ["売出し中の新人だが伸び悩む。", "少し伸び悩んでいるが今後に期待。", "成長が期待できる有望な若手選手。", "爆発的な成長を見せている。", "成長のピークを過ぎた感はある。", "若い頃のパワーは感じられない。", "一線で戦うにはそろそろ厳しい。", "経験を生かしクラブをまとめる。"], ["将来の成長に期待できる若手選手。", "将来的に爆発的に伸びる可能性。", "今が正に成長のピーク。", "ピークは過ぎたが期待出来る。", "再度の成長期を迎える驚異の肉体。", "一線級は退いたが、経験でカバー。", "一線で戦うにはかなり厳しい。", "今迄の経験を生かし若手をリード。"], ["将来が楽しみな期待の若手。", "期待の集まる若手のホープ。", "経験を積めば将来に期待が持てる。", "まだまだ伸びる余地が有る。", "依然として成長を続ける。", "円熟したプレイでこれからも期待。", "驚異的な成長力で衰える気配なし。", "この年齢で今だに成長を重ねる。"]];
+const AGES = Array.from({length: 30}, (_, i) => i + 16);
+
+function peakAge(arr) {
+  let bestVal = arr[0], bestAge = 16;
+  for (let i = 1; i < arr.length; i++) {
+    if (arr[i] > bestVal) { bestVal = arr[i]; bestAge = 16 + i; }
+  }
+  return { age: bestAge, val: bestVal };
+}
+
+const TYPE_GROUPS = [
+  { label: '早熟系', ids: [0, 1, 7, 2] },
+  { label: '普通系', ids: [8, 5, 11, 6, 4] },
+  { label: '持続系', ids: [3, 14] },
+  { label: '晩成系', ids: [13, 9, 15, 10] },
+  { label: '特殊', ids: [12] },
+];
+
+const selPhys = document.getElementById('sel-phys');
+const selMent = document.getElementById('sel-ment');
+const inpAge = document.getElementById('inp-age');
+const chkShowChart = document.getElementById('chk-show-chart');
+const chartContainer = document.getElementById('sim-chart-container');
+const chkGp = document.getElementById('chk-gp');
+const chkGm = document.getElementById('chk-gm');
+const chkDp = document.getElementById('chk-dp');
+const chkDm = document.getElementById('chk-dm');
+TYPE_GROUPS.forEach(g => {
+  const og1 = document.createElement('optgroup');
+  og1.label = g.label;
+  const og2 = document.createElement('optgroup');
+  og2.label = g.label;
+  g.ids.forEach(id => {
+    const t = DATA.type_map[id];
+    og1.appendChild(new Option(`${t.name} [ID:${t.id}] (成長row${t.grow_phys} / 減衰row${t.decay_phys})`, t.id));
+    og2.appendChild(new Option(`${t.name} [ID:${t.id}] (成長row${t.grow_ment} / 減衰row${t.decay_ment})`, t.id));
+  });
+  selPhys.appendChild(og1);
+  selMent.appendChild(og2);
+});
+selPhys.value = '6';
+selMent.value = '5';
+
+function renderSim() {
+  const pType = DATA.type_map[Number(selPhys.value)];
+  const mType = DATA.type_map[Number(selMent.value)];
+  const focusAge = Math.max(16, Math.min(45, Number(inpAge.value) || 18));
+
+  const gp = DATA.tables.grow_phys[pType.grow_phys];
+  const gm = DATA.tables.grow_ment[mType.grow_ment];
+  const dp = DATA.tables.decay_phys[pType.decay_phys];
+  const dm = DATA.tables.decay_ment[mType.decay_ment];
+
+  const pPeak = peakAge(gp);
+  const mPeak = peakAge(gm);
+  const idx = focusAge - 16;
+  const pDecayDelta = -2 * (dp[idx] * dp[idx] + 5);
+  const mDecayDelta = -2 * (dm[idx] * dm[idx] + 5);
+
+  document.getElementById('sim-kpis').innerHTML = `
+    <div class="kpi">
+      <div class="k-label">肉体成長 (${pType.name})</div>
+      <div class="k-val">ピーク ${pPeak.age}歳 (値 ${pPeak.val})</div>
+      <div class="k-sub">${focusAge}歳時点: 成長値 ${gp[idx]}</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">精神成長 (${mType.name})</div>
+      <div class="k-val">ピーク ${mPeak.age}歳 (値 ${mPeak.val})</div>
+      <div class="k-sub">${focusAge}歳時点: 成長値 ${gm[idx]}</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">${focusAge}歳時点の減衰 Δ</div>
+      <div class="k-val">肉体 ${pDecayDelta} / 精神 ${mDecayDelta}</div>
+      <div class="k-sub">減衰段階: 肉体 d=${dp[idx]} (row${pType.decay_phys}) / 精神 d=${dm[idx]} (row${mType.decay_ment})</div>
+    </div>
+    <div class="kpi danger">
+      <div class="k-label">強制引退ライン</div>
+      <div class="k-val">満40歳で強制引退</div>
+      <div class="k-sub">${focusAge >= 40 ? '※選択年齢は強制引退域です' : `満40歳まであと ${40 - focusAge} 年`}</div>
+    </div>
+  `;
+
+  const W = 920, H = 320, padL = 46, padR = 24, padT = 20, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const xOf = age => padL + ((age - 16) / 29) * plotW;
+  const yOf = val => padT + (1 - val / 9) * plotH;
+
+  let svg = '';
+  const x40 = xOf(40);
+  svg += `<rect x="${x40}" y="${padT}" width="${padL + plotW - x40}" height="${plotH}" fill="#fef2f2" />`;
+  svg += `<line x1="${x40}" y1="${padT}" x2="${x40}" y2="${padT + plotH}" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,4" />`;
+  svg += `<text x="${x40 + 6}" y="${padT + 14}" font-size="11" font-weight="bold" fill="#dc2626">満40歳 強制引退</text>`;
+
+  for (let v = 0; v <= 9; v += 3) {
+    const y = yOf(v);
+    svg += `<line x1="${padL}" y1="${y}" x2="${padL + plotW}" y2="${y}" stroke="#e2e8f0" />`;
+    svg += `<text x="${padL - 8}" y="${y + 4}" font-size="11" text-anchor="end" fill="#64748b">${v}</text>`;
+  }
+  for (let a = 16; a <= 45; a += 2) {
+    const x = xOf(a);
+    svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="#f1f5f9" />`;
+    svg += `<text x="${x}" y="${padT + plotH + 18}" font-size="11" text-anchor="middle" fill="${a >= 40 ? '#dc2626' : '#64748b'}">${a}</text>`;
+  }
+  const xf = xOf(focusAge);
+  svg += `<line x1="${xf}" y1="${padT}" x2="${xf}" y2="${padT + plotH}" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="2,3" />`;
+
+  const pathFor = (arr, color, dash='') => {
+    const pts = arr.map((v, i) => `${xOf(16 + i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
+    return `<polyline fill="none" stroke="${color}" stroke-width="2.5" ${dash ? `stroke-dasharray="${dash}"` : ''} points="${pts}" />`;
+  };
+  if (chkGp.checked) svg += pathFor(gp, '#2563eb');
+  if (chkGm.checked) svg += pathFor(gm, '#059669');
+  if (chkDp.checked) svg += pathFor(dp, '#dc2626', '6,4');
+  if (chkDm.checked) svg += pathFor(dm, '#d97706', '4,3');
+  document.getElementById('curve-svg').innerHTML = svg;
+
+  const STAGE_AGES = [16, 19, 22, 26, 31, 36, 40, 43];
+  const STAGE_LABELS = ['16〜18歳', '19〜21歳', '22〜25歳', '26〜30歳', '31〜35歳', '36〜39歳', '40〜42歳', '43歳〜'];
+  const currentStageIdx = Math.max(0, Math.min(7, STAGE_AGES.findLastIndex(a => focusAge >= a)));
+  const renderCommentBox = (title, typeObj) => {
+    const list = COMMENTS[typeObj.id] || [];
+    const items = list.map((txt, sIdx) => {
+      const cls = sIdx === currentStageIdx ? 'active-stage' : '';
+      return `<li class="${cls}" data-age="${STAGE_AGES[sIdx]}"><span class="c-stage">段階${sIdx} (${STAGE_LABELS[sIdx]})</span><span>${txt}</span></li>`;
+    }).join('');
+    return `<div class="comment-box"><h3>${title}: ${typeObj.name} の成長コメント（クリックでマーカー移動）</h3><ul class="comment-list">${items}</ul></div>`;
+  };
+  const commentsEl = document.getElementById('sim-comments');
+  commentsEl.innerHTML = renderCommentBox('成長タイプ', pType);
+  commentsEl.querySelectorAll('li[data-age]').forEach(li => {
+    li.addEventListener('click', () => {
+      inpAge.value = li.dataset.age;
+      renderSim();
+    });
+  });
+}
+
+selPhys.addEventListener('change', renderSim);
+selMent.addEventListener('change', renderSim);
+inpAge.addEventListener('input', renderSim);
+chkShowChart.addEventListener('change', () => {
+  chartContainer.style.display = chkShowChart.checked ? '' : 'none';
+});
+[chkGp, chkGm, chkDp, chkDm].forEach(chk => chk.addEventListener('change', renderSim));
+renderSim();
+</script>
+</body>
+</html>

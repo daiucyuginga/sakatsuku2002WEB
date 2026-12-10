@@ -168,6 +168,29 @@
   .badge-blue { background: var(--accent-soft); color: var(--accent); }
   .badge-red { background: var(--danger-soft); color: var(--danger); }
   .badge-green { background: var(--ok-soft); color: var(--ok); }
+  .type-jump {
+    border: none;
+    background: none;
+    padding: 0;
+    font: inherit;
+    font-weight: 700;
+    color: var(--accent);
+    cursor: pointer;
+    text-align: left;
+    text-decoration: underline;
+  }
+  .type-jump:hover { color: #1e40af; }
+  .type-grp-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    background: #f1f5f9;
+    color: var(--muted);
+    white-space: nowrap;
+  }
   .formula-box {
     background: #0f172a;
     color: #e2e8f0;
@@ -275,6 +298,38 @@
       </div>
       <div class="warn-note">
         <strong>満40歳 強制引退仕様</strong>：内部テーブル自体は 16〜45歳（30年分）まで定義されていますが、ゲーム仕様上 <strong>満40歳到達時に強制引退</strong> となるため、実プレイでは39歳までが育成・稼働限界となります。
+      </div>
+    </div>
+    <div class="card" id="all-comments">
+      <h2>全16成長タイプ 成長コメント一覧（早見表）</h2>
+      <p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);">全16タイプの年齢段階別成長コメント一覧です（ページ内検索・Ctrl+F対応）。タイプ名をクリックすると上のグラフに反映されます。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="left">成長タイプ</th>
+              <th class="left">段階0<br><small>16〜18歳</small></th><th class="left">段階1<br><small>19〜21歳</small></th><th class="left">段階2<br><small>22〜25歳</small></th><th class="left">段階3<br><small>26〜30歳</small></th><th class="left">段階4<br><small>31〜35歳</small></th><th class="left">段階5<br><small>36〜39歳</small></th><th class="left retired-col">段階6<br><small>40〜42歳</small></th><th class="left retired-col">段階7<br><small>43歳〜</small></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="left"><button type="button" class="type-jump" data-type-id="0" title="クリックで上のグラフに反映">超早熟</button><span class="type-grp-tag">早熟系</span></td><td class="left">成長のﾋﾟｰｸを迎えた期待の新人。</td><td class="left">まだ伸びる余地の有る期待の若手。</td><td class="left">成長のピークを過ぎた感はある。</td><td class="left">ピークは過ぎたが期待出来る。</td><td class="left">落ち着いたプレイを見せている。</td><td class="left">豊富な経験を生かした貴重な戦力。</td><td class="left retired-col">一線で戦うにはかなり厳しい。</td><td class="left retired-col">豊富な経験で若い選手をリード。</td></tr>
+            <tr><td class="left"><button type="button" class="type-jump" data-type-id="1" title="クリックで上のグラフに反映">早熟A</button><span class="type-grp-tag">早熟系</span></td><td class="left">成長が期待できる有望な若手選手。</td><td class="left">成長のピークで育成には最適期。</td><td class="left">依然として成長が見込める。</td><td class="left">ピークは過ぎた感が有る。安定期。</td><td class="left">ピークは過ぎ、ベテランの域。</td><td class="left">豊富な経験が生きる円熟期。</td><td class="left retired-col">既に一線で戦うには厳しい年齢。</td><td class="left retired-col">若い選手を経験でバックアップ。</td></tr>
+            <tr><td class="left"><button type="button" class="type-jump" data-type-id="7" title="クリックで上のグラフに反映">早熟B</button><span class="type-grp-tag">早熟系</span></td><td class="left">成長が安定せず伸び悩んでいる。</td><td class="left">成長過程にあり、将来に期待。</td><td class="left">今が正に成長のピーク。</td><td class="left">ピークは過ぎた感が有る。安定期。</td><td class="left">成長には厳しいが、ベテランの域。</td><td class="left">すでにムリはできない年齢。</td><td class="left retired-col">既に一線で戦うには厳しい年齢。</td><td class="left retired-col">経験で後継者の育成に期待。</td></tr>
+            <tr><td class="left"><button type="button" class="type-jump" data-type-id="2" title="クリックで上のグラフに反映">早熟C</button><span class="type-grp-tag">早熟系</span></td><td class="left">まだ経験が必要だが、将来は有望。</td><td class="left">爆発的な成長を見せている。</td><td class="left">今が正に成長のピーク。</td><td class="left">依然として成長を続ける。</td><td class="left">年齢的に成長は厳しいが円熟の域。</td><td class="left">成長には厳しいが、ベテランの域。</td><td class="left retired-col">激しさは失ったが経験でカバー。</td><td class="left retired-col">経験で後継者の育成に期待。</td></tr>
+            <tr><td class="left"><button type="button" class="type-jump" data-type-id="8" title="クリックで上のグラフに反映">普通A</button><span class="type-grp-tag">普通系</span></td><td class="left">まだ経験が必要だが、将来は有望。</td><td class="left">これからの将来性に期待できる。</td><td class="left">安定した成長を続けている。</td><td class="left">依然として肉体は成長を続ける。</td><td class="left">成長には厳しいが、ベテランの域。</td><td class="left">熟年だが成長過程。今後も期待。</td><td class="left retired-col">激しいプレイは厳しくなってきた。</td><td class="left retired-col">経験を生かした若手育成に期待。</td></tr>
+            <tr><td class="left"><button type="button" class="type-jump" data-type-id="5" title="クリックで上のグラフに反映">普通B</button><span class="type-grp-tag">普通系</span></td><td class="left">まだ経験が必要だが、将来は有望。</td><td class="left">これからが本格的な成長期。</td><td class="left">最近目に見える成長が目立つ。</td><td class="left">安定した成長を続けている。</td><td class="left">ﾋﾟｰｸは過ぎたが、安定している。</td><td class="left">激しさは失ったが経験でカバー。</td><td class="left retired-col">経験を生かし様々な局面に対応。</td><td class="left retired-col">若い選手を指導できる豊富な経験。</td></tr>
+            <tr><td class="left"><button type="button" class="type-jump" data-type-id="11" title="クリックで上のグラフに反映">普通C</button><span class="type-grp-tag">普通系</span></td><td class="left">成長が期待できる有望な若手選手。</td><td class="left">経験を重ねて更なる成長を期待。</td><td class="left">安定した成長を続けている。</td><td class="left">成長のピークで育成には最適期。</td><td class="left">更なる鍛練で、一層の伸びを期待。</td><td class="left">依然として成長を遂げている。</td><td class="left retired-col">今だ成長が見られる驚異的肉体。</td><td class="left retired-col">まだ伸びが見られる神の域の成長。</td></tr>
+            <tr><td class="left"><button type="button" class="type-jump" data-type-id="6" title="クリックで上のグラフに反映">普通D</button><span class="type-grp-tag">普通系</span></td><td class="left">将来性はあるが伸び悩んでいる。</td><td class="left">成長がばらつくが今後に期待。</td><td class="left">経験をつむ事で更なる成長を期待。</td><td class="left">成長のピークで育成には最適期。</td><td class="left">ピークは過ぎたが衰えは感じない。</td><td class="left">パワーの減少が見え始めている。</td><td class="left retired-col">もはや年齢的な衰えは隠せない。</td><td class="left retired-col">経験を生かし、若手選手の見本に。</td></tr>
+            <tr><td class="left"><button type="button" class="type-jump" data-type-id="4" title="クリックで上のグラフに反映">普通E</button><span class="type-grp-tag">普通系</span></td><td class="left">これからの将来性に期待できる。</td><td class="left">まだ経験が必要だが、将来は有望。</td><td class="left">最近目に見える成長が目立つ。</td><td class="left">今が正に肉体的な成長のピーク。</td><td class="left">ﾋﾟｰｸは過ぎたが衰えは感じない。</td><td class="left">豊富な経験を生かした貴重な戦力。</td><td class="left retired-col">もはや年齢的な衰えは隠せない。</td><td class="left retired-col">経験で後継者の育成に期待。</td></tr>
+            <tr><td class="left"><button type="button" class="type-jump" data-type-id="3" title="クリックで上のグラフに反映">持続A</button><span class="type-grp-tag">持続系</span></td><td class="left">これからが本格的な成長期。</td><td class="left">最近目に見える成長が目立つ。</td><td class="left">飲み込みの早さで飛躍的成長。</td><td class="left">まだまだ伸びる余地が有る。</td><td class="left">成長速度は鈍ったが円熟味で勝負。</td><td class="left">一線級は退いたが、経験でカバー。</td><td class="left retired-col">もはや年齢的な衰えは隠せない。</td><td class="left retired-col">経験を生かしクラブをまとめる。</td></tr>
+            <tr><td class="left"><button type="button" class="type-jump" data-type-id="14" title="クリックで上のグラフに反映">持続B</button><span class="type-grp-tag">持続系</span></td><td class="left">将来の成長に期待できる若手選手。</td><td class="left">将来的に爆発的に伸びる可能性。</td><td class="left">今が正に成長のピーク。</td><td class="left">ピークは過ぎたが期待出来る。</td><td class="left">再度の成長期を迎える驚異の肉体。</td><td class="left">一線級は退いたが、経験でカバー。</td><td class="left retired-col">一線で戦うにはかなり厳しい。</td><td class="left retired-col">今迄の経験を生かし若手をリード。</td></tr>
+            <tr><td class="left"><button type="button" class="type-jump" data-type-id="13" title="クリックで上のグラフに反映">晩成A</button><span class="type-grp-tag">晩成系</span></td><td class="left">売出し中の新人だが伸び悩む。</td><td class="left">少し伸び悩んでいるが今後に期待。</td><td class="left">成長が期待できる有望な若手選手。</td><td class="left">爆発的な成長を見せている。</td><td class="left">成長のピークを過ぎた感はある。</td><td class="left">若い頃のパワーは感じられない。</td><td class="left retired-col">一線で戦うにはそろそろ厳しい。</td><td class="left retired-col">経験を生かしクラブをまとめる。</td></tr>
+            <tr><td class="left"><button type="button" class="type-jump" data-type-id="9" title="クリックで上のグラフに反映">晩成B</button><span class="type-grp-tag">晩成系</span></td><td class="left">今は伸び悩んでいるが将来性有り。</td><td class="left">成長が期待できる有望な若手選手。</td><td class="left">経験と練習を重ね、更なる成長を。</td><td class="left">最近爆発的な成長を見せている。</td><td class="left">まだまだ伸びる余地が有る。</td><td class="left">最近パワーの減少が見え始める。</td><td class="left retired-col">経験を生かしたプレイに期待。</td><td class="left retired-col">経験を生かし若い選手をリード。</td></tr>
+            <tr><td class="left"><button type="button" class="type-jump" data-type-id="15" title="クリックで上のグラフに反映">晩成C</button><span class="type-grp-tag">晩成系</span></td><td class="left">将来が楽しみな期待の若手。</td><td class="left">期待の集まる若手のホープ。</td><td class="left">経験を積めば将来に期待が持てる。</td><td class="left">まだまだ伸びる余地が有る。</td><td class="left">依然として成長を続ける。</td><td class="left">円熟したプレイでこれからも期待。</td><td class="left retired-col">驚異的な成長力で衰える気配なし。</td><td class="left retired-col">この年齢で今だに成長を重ねる。</td></tr>
+            <tr><td class="left"><button type="button" class="type-jump" data-type-id="10" title="クリックで上のグラフに反映">超晩成</button><span class="type-grp-tag">晩成系</span></td><td class="left">将来性はあるが伸び悩む若手。</td><td class="left">少し伸び悩んでいるが今後に期待。</td><td class="left">少し伸び悩んでいるが今後に期待。</td><td class="left">これからが本格的な成長期。</td><td class="left">熟年だが今が正に成長のピーク。</td><td class="left">成長と共に熟練を迎えるベテラン。</td><td class="left retired-col">経験も豊富なベテラン選手。</td><td class="left retired-col">経験を生かし若い選手をリード。</td></tr>
+            <tr><td class="left"><button type="button" class="type-jump" data-type-id="12" title="クリックで上のグラフに反映">特殊</button><span class="type-grp-tag">特殊</span></td><td class="left">現在伸び悩んでいるが将来性あり。</td><td class="left">これからが本格的な成長期。</td><td class="left">急激的な成長はないが安定。</td><td class="left">少し衰えが。より練習が必要。</td><td class="left">落ち着いたプレイを見せている。</td><td class="left">成長には厳しいが、ベテランの域。</td><td class="left retired-col">一線で戦うにはかなり厳しい。</td><td class="left retired-col">経験を生かしてクラブに貢献する。</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 </main>
@@ -414,7 +469,16 @@ function renderSim() {
   commentsEl.querySelectorAll('li[data-age]').forEach(li => {
     li.addEventListener('click', () => {
       inpAge.value = li.dataset.age;
-      renderSim();
+      document.querySelectorAll('.type-jump').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const id = btn.dataset.typeId;
+    selPhys.value = id;
+    selMent.value = id;
+    renderSim();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+renderSim();
     });
   });
 }

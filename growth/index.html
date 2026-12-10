@@ -44,6 +44,17 @@
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
   }
   .header-inner { max-width: 1480px; margin: 0 auto; }
+  .site-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-size: 12px; }
+  .site-nav a {
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    transition: background 0.15s, color 0.15s;
+  }
+  .site-nav a:hover { background: rgba(255,255,255,0.18); color: #fff; }
+  .site-nav a.current { background: rgba(255,255,255,0.22); color: #fff; font-weight: 700; }
   h1 { margin: 0 0 4px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
   .subtitle { margin: 0 0 14px; font-size: 12px; color: #cbd5e1; }
   .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -195,6 +206,11 @@
 <body>
 <header>
   <div class="header-inner">
+    <nav class="site-nav" aria-label="サイト内ナビゲーション">
+      <a href="../">トップ（一覧）</a>
+      <a href="../sakatsuku2002/">留学・キャンプDB</a>
+      <a href="../growth/" class="current">成長・減衰グラフ</a>
+    </nav>
     <h1>サカつく2002 成長・減衰グラフ</h1>
     <p class="subtitle" style="padding-bottom:14px; margin-bottom:0;">全16成長タイプの成長ペース・加齢減衰カーブ ／ 満40歳 強制引退仕様対応</p>
   </div>

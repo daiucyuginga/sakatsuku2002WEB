@@ -219,7 +219,7 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="sim">合算シミュレーター</button>
       <button class="tab-btn" data-tab="details">各補正の詳細・テーブル</button>
-      <button class="tab-btn" data-tab="bugs">実コード上のバグ・注意点</button>
+      <button class="tab-btn" data-tab="bugs">解説・考察・実コードのバグ</button>
     </div>
   </div>
 </header>
@@ -537,6 +537,72 @@
 
   <!-- TAB 3: BUGS & NOTES -->
   <section id="tab-bugs" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>解説①：内部能力値（0〜31）と統率力の計算法</h2>
+        <p style="margin:0 0 8px; font-size:13px;">
+          選手の16bit現在能力値（<code>0〜65535</code>）は、試合開始時の関数 <code>0x002BE230</code> によって以下の式で <code>0.000〜1.000</code> の浮動小数点へ変換されます。
+        </p>
+        <div class="formula">内部値 = ( 段階(0〜31) + 次の段階までの端数(0.0〜1.0) ) / 32.0</div>
+        <p style="margin:0 0 8px; font-size:13px;">
+          キャプテン補正で掛ける「統率力」は、別の隠し係数ではなく<strong>普段の統率力（0〜SS=31＋端数）を <code>32.0</code> で割った割合そのもの</strong>です。ただし実行順が「①大会グレード → ②キャプテン」のため、<strong>キャプテン自身の統率力も大会グレード補正（メンタリティ次第で最大 ±10%）を受けた後の値</strong>が参照されます。
+        </p>
+        <table>
+          <thead>
+            <tr><th>統率力（段階）</th><th class="num">内部値（目安）</th><th class="num">スタメン時倍率</th><th class="num">ベンチ時倍率</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>0（下限）</td><td class="num mono">0.000</td><td class="num zero">×1.000 (+0.0%)</td><td class="num zero">×1.000 (+0.0%)</td></tr>
+            <tr><td>16（中位）</td><td class="num mono">0.500</td><td class="num pos">×1.030 (+3.0%)</td><td class="num pos">×1.015 (+1.5%)</td></tr>
+            <tr><td>24</td><td class="num mono">0.750</td><td class="num pos">×1.045 (+4.5%)</td><td class="num pos">×1.023 (+2.3%)</td></tr>
+            <tr><td>31（SS入りたて）</td><td class="num mono">0.969</td><td class="num pos">×1.058 (+5.8%)</td><td class="num pos">×1.029 (+2.9%)</td></tr>
+            <tr><td>31（SSカンスト / 65535）</td><td class="num mono">1.000</td><td class="num pos"><strong>×1.060 (+6.0%)</strong></td><td class="num pos"><strong>×1.030 (+3.0%)</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>解説②：サイド適性・ポジション適性の「±0ライン」</h2>
+        <p style="margin:0 0 8px; font-size:13px;">
+          配置適性補正（<code>0x002665E0</code>）は <code>1.00 + 0.1 × Pos + (Side - 0.8) / 2.6</code> で計算されます。ポジション適性（<code>0.0〜+10.0%</code>）は常にプラスですが、<strong>サイド適性は内部値 <code>0.800</code>（段階 25.6＝段階25〜26、バーの約8割）が ±0% ライン</strong>になっており、これ未満だとマイナス補正になります。
+        </p>
+        <table>
+          <thead>
+            <tr><th>サイド適性（段階）</th><th class="num">内部値</th><th class="num">サイド単体寄与</th><th class="num">Pos=SS(31)合算</th><th class="num">Pos=16合算</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>0（下限）</td><td class="num mono">0.000</td><td class="num neg">-30.8%</td><td class="num neg">×0.792 (-20.8%)</td><td class="num neg">×0.742 (-25.8%)</td></tr>
+            <tr><td>8</td><td class="num mono">0.250</td><td class="num neg">-21.2%</td><td class="num neg">×0.888 (-11.2%)</td><td class="num neg">×0.838 (-16.2%)</td></tr>
+            <tr><td>16</td><td class="num mono">0.500</td><td class="num neg">-11.5%</td><td class="num neg">×0.985 (-1.5%)</td><td class="num neg">×0.935 (-6.5%)</td></tr>
+            <tr><td>20</td><td class="num mono">0.625</td><td class="num neg">-6.7%</td><td class="num pos">×1.033 (+3.3%)</td><td class="num neg">×0.983 (-1.7%)</td></tr>
+            <tr><td><strong>25.6（±0ライン）</strong></td><td class="num mono"><strong>0.800</strong></td><td class="num zero"><strong>±0.0%</strong></td><td class="num pos">×1.100 (+10.0%)</td><td class="num pos">×1.050 (+5.0%)</td></tr>
+            <tr><td>28</td><td class="num mono">0.875</td><td class="num pos">+2.9%</td><td class="num pos">×1.129 (+12.9%)</td><td class="num pos">×1.079 (+7.9%)</td></tr>
+            <tr><td>31（SSカンスト）</td><td class="num mono">1.000</td><td class="num pos">+7.7%</td><td class="num pos"><strong>×1.177 (+17.7%)</strong></td><td class="num pos">×1.127 (+12.7%)</td></tr>
+          </tbody>
+        </table>
+        <p style="margin:8px 0 0; font-size:12px; color:var(--muted);">
+          <strong>合算 ±0%（×1.000）になる最低ラインの目安：</strong>
+          Pos=SS(1.00) なら <strong>Side 17.3（段階17〜18）</strong>、Pos=24(0.75) なら <strong>Side 19.4（段階19〜20）</strong>、Pos=16(0.50) なら <strong>Side 21.4（段階21〜22）</strong>、Pos=0 なら <strong>Side 25.6（段階25〜26）</strong>。
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>考察：パイプライン順序・上限クランプ（1.000）からの実践的ポイント</h2>
+      <div class="alert">
+        <strong>1. 適性経由の「間接波及（2重効果）」</strong><br>
+        ①大会グレード・②キャプテン・④ホームは、⑥配置ポジション・サイド適性補正より先に掛かり、対象にポジション/サイド適性（28〜36）を含みます。そのため<strong>適性がカンスト（1.0）未満の選手では、キャプテン補正（本来は基本・身体 0〜16 に掛からない）もサイド・ポジション適性を押し上げることで、⑥経由で基本・身体17項目に間接的にプラス波及</strong>します（逆に、大舞台×低メンタリティは適性低下も重なり2重に削られます）。
+      </div>
+      <div class="alert">
+        <strong>2. 上限 1.000 クランプの非対称性（終盤ほどマイナス対策が重要）</strong><br>
+        各補正のたびに <code>1.000</code>（SSカンスト）で頭打ちになるため、育成済みの選手ほどプラス補正（キャプテン・ホーム・勝利プレミアム等）が溢れて無駄になりやすい一方、<strong>不調（最大 -16%）・低メンタリティ大舞台（最大 -10%）・サイド適性不足（最大 -30.8%）・疲労（初期スタミナ最大 -52%）</strong>のマイナスはそのまま刺さります。終盤のチームほど「プラスを盛る」より「マイナス要因（サイド適性不足・不調・疲労）を消す」方が実戦能力を維持できます。
+      </div>
+      <div class="alert">
+        <strong>3. 勝利プレミアムの費用対効果</strong><br>
+        0→100万円だけで <strong>+1.6%</strong> 上がるのに対し、300万〜1億円は1段階上げるごとに <strong>+0.4% 刻み</strong>（5000万円で +3.6%、1億円で +4.0%）しか増えません。費用対効果は <strong>100万円が最良</strong> です。
+      </div>
+    </div>
+
     <div class="card">
       <h2>実コード上で確認されたバグ・仕様上の注意点</h2>
 

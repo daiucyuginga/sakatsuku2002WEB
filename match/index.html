@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="サカつく2002 試合前の能力補正パイプライン（大会グレード・キャプテン・コンディション・ホーム・適性・勝利プレミアム・ゾーンプレス＆連携・疲労）の計算式と合算シミュレーター。">
 <meta property="og:site_name" content="ゲーム攻略データベース＆ツール集">
-<meta property="og:title" content="サカつく2002 試合前能力補正・AI内部計算まとめ">
-<meta property="og:description" content="試合開始時の各種能力補正の計算式・テーブル・合算シミュレーターをまとめたデータページ。">
+<meta property="og:title" content="サカつく2002 試合前能力補正・AI内部計算まとめ（検証中）">
+<meta property="og:description" content="試合開始時の各種能力補正の計算式・テーブル・合算シミュレーターをまとめたデータページ（検証中）。">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://daiucyuginga.github.io/sakatsuku2002WEB/match/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏟️</text></svg>">
-<title>サカつく2002 試合前能力補正・AI内部計算まとめ</title>
+<title>サカつく2002 試合前能力補正・AI内部計算まとめ（検証中）</title>
 <style>
   :root {
     --bg: #f4f6f9;
@@ -214,12 +214,13 @@
       <a href="../growth/">成長・減衰グラフ</a>
       <a href="../match/" class="current">試合前能力補正</a>
     </nav>
-    <h1>サカつく2002 試合前能力補正・AI内部計算まとめ</h1>
+    <h1>サカつく2002 試合前能力補正・AI内部計算まとめ（検証中）</h1>
     <p class="subtitle">SLPM-65109（EEメモリ試合初期化パイプライン 0x00267370〜0x002673C4 / 0x002BE230）逆アセンブル解析結果</p>
     <div class="tabs">
       <button class="tab-btn active" data-tab="sim">合算シミュレーター</button>
       <button class="tab-btn" data-tab="details">各補正の詳細・テーブル</button>
       <button class="tab-btn" data-tab="bugs">解説・考察・実コードのバグ</button>
+      <button class="tab-btn" data-tab="link">連携効果の詳細</button>
     </div>
   </div>
 </header>
@@ -535,7 +536,7 @@
     </div>
   </section>
 
-  <!-- TAB 3: BUGS & NOTES -->
+  <!-- TAB 3: EXPLANATION, INSIGHTS & BUGS -->
   <section id="tab-bugs" class="panel">
     <div class="grid-2">
       <div class="card">
@@ -632,6 +633,107 @@
           <li>すべての能力乗算補正は <strong>1回掛けるごとに <code>1.000</code>（段階31=SSカンスト）で頭打ち</strong> になります。元からカンスト付近の選手はそれ以上伸びません。</li>
           <li><strong>勝利プレミアム</strong> は「今回段階 − 前回段階（<code>0x0041ABC7</code>）」の差分が正のときだけ発動する構造になっており、セーブステート比較時（設定画面直後）は <code>0x0050143C</code> の選択肢番号のみが変化します。</li>
         </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: LINKAGE -->
+  <section id="tab-link" class="panel">
+    <div class="card">
+      <h2>選手間連携の内部表現と「個人間」vs「チーム係数」</h2>
+      <p style="margin:0 0 8px; font-size:13px;">
+        試合中の連携値はすべて取得関数 <code>0x002B9E90(連携行列, 選手A, 選手B)</code> を通じて読み出されます。内部では <code>0x002B9E10</code> で2選手間の16bit連携値（<code>0〜65535</code>）を取得し、選手能力値とまったく同じ変換関数 <code>0x002BE230</code> によって <strong>0.000〜1.000（32段階 0〜31＋端数 ÷ 32.0）</strong> の浮動小数点へ正規化しています。
+      </p>
+      <div class="formula">連携値 (0.000 〜 1.000) = 0x002BE230( 2選手間の16bit連携値 )   [関数 0x002B9E90]</div>
+      <div class="alert">
+        <strong>誤解しやすいポイント：連携は「チーム係数だけ」ではない</strong><br>
+        試合開始前の初期化パイプラインで使うのは「ゾーンプレス係数（チーム平均）」だけですが、<strong>試合中の主力効果（通常パス・クロス・ポストプレイ・CK・チャンス発動）はすべて「出し手 ↔ 受け手の個人間連携（1対1）」</strong>を直接参照しています。<br>
+        選手の基礎能力52項目を事前に底上げするわけではありませんが、パスやクロスの判定式に <strong>能力1項目（SS=1.0）と同等の重み</strong> でそのまま加算されるため、実戦への影響は非常に大きいです。
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>① 個人間連携（1対1）が直接効く処理（試合中AI）</h2>
+        <p style="margin:0 0 8px; font-size:13px;">実際にボールをやり取りする2選手間の連携値（<code>0.000〜1.000</code>）をそのまま計算に使います（計9箇所）。</p>
+        <table>
+          <thead>
+            <tr><th>処理名 / アドレス</th><th>対象ペア</th><th>計算式・効果</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>通常パス判定</strong><br><span class="mono">CheckPass (0x0026B3C0)</span></td>
+              <td>出し手 ↔ 受け手</td>
+              <td><code>キック精度 + (キック力 / 距離) + 連携</code><br><span style="font-size:12px; color:var(--muted);">能力1項目(SS=1.0)と同等の重みで直接加算</span></td>
+            </tr>
+            <tr>
+              <td><strong>センタリング／クロス判定</strong><br><span class="mono">CheckCentering (0x0026BCC4)</span></td>
+              <td>キッカー ↔ ターゲット</td>
+              <td><code>キック精度 + (キック力 / 距離) + 連携</code><br><span style="font-size:12px; color:var(--muted);">クロス成否に能力1項目分として直接加算</span></td>
+            </tr>
+            <tr>
+              <td><strong>ポストプレイ判定</strong><br><span class="mono">CheckPostPlay (0x0026C754)</span></td>
+              <td>出し手 ↔ ポストマン</td>
+              <td><code>ヘディング + (ヘディング / 距離) + 連携</code><br><span style="font-size:12px; color:var(--muted);">ポストへの当て・収め判定に直接加算</span></td>
+            </tr>
+            <tr>
+              <td><strong>コーナーキック判定</strong><br><span class="mono">0x00270BE0 → 0x00270C88</span></td>
+              <td>キッカー ↔ ターゲット</td>
+              <td>CK時のターゲット評価スコアに連携値を加算</td>
+            </tr>
+            <tr>
+              <td><strong>チャンス発動時のアクション評価</strong><br><span class="mono">0x0027CC00 → 0x0027D214</span></td>
+              <td>関与する2選手間</td>
+              <td><code>× (0.90 + 0.20 × 連携)</code><br><span class="pos">×0.90 〜 ×1.10（±10%）</span> の倍率補正</td>
+            </tr>
+            <tr>
+              <td><strong>チャンス発生時の攻撃連携評価</strong><br><span class="mono">0x0027F940 (4箇所)</span></td>
+              <td>攻撃関与ペア</td>
+              <td>チャンス展開（<code>AI:Calc Chance Start !!</code>）時の味方連動・パス評価で4回参照</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>② 複数人の連携平均（ライン／チーム係数）を使う処理</h2>
+        <p style="margin:0 0 8px; font-size:13px;">複数ペアの連携値を平均して、グループ・ライン・チーム単位の係数として使います（計4箇所）。</p>
+        <table>
+          <thead>
+            <tr><th>処理名 / アドレス</th><th>集計範囲</th><th>計算式・効果</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>パス先選択・パス回し評価</strong><br><span class="mono">SelectPassTrgt (0x00268D34, 0x002709EC)</span></td>
+              <td>関与する味方グループ</td>
+              <td>候補・周囲のペア連携平均を算出し、パス回し・パス先選択の評価スコアに加算</td>
+            </tr>
+            <tr>
+              <td><strong>ラインディフェンス判定</strong><br><span class="mono">LineDf (0x0026E688)</span></td>
+              <td>DFライン参加選手同士</td>
+              <td>DFライン内の全ペア連携平均を算出し、オフサイドトラップの発動・成否判定に使用</td>
+            </tr>
+            <tr>
+              <td><strong>ゾーンプレス＆スタミナ消費係数</strong><br><span class="mono">0x00266BA0 → 0x00266CC8</span></td>
+              <td>スタメン選手間（試合前計算）</td>
+              <td>ゾーンプレスON時にチーム係数（プレス効果 <code>0.856〜1.381</code> / 連携係数）を算出<br><span class="badge b-warn">バグ注記</span> <span style="font-size:12px;">内側ループカウンタ誤記あり（<code>0x00266CE8</code>）</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 style="margin-top:16px;">実戦的な考察：連携育成の優先度</h3>
+        <div class="alert">
+          <strong>1. ホットライン（1対1）の線が最優先</strong><br>
+          司令塔↔FW、ウインガー/SB↔FW（クロス）、出し手↔ポストマン、CKキッカー↔ターゲットのように「実際にボールをやり取りする2人」の連携を太くすると、そのままキック精度・ヘディング1項目分に相当するプラスが乗ります。
+        </div>
+        <div class="alert">
+          <strong>2. ラインDFを使うならDF陣の連携平均が重要</strong><br>
+          オフサイドトラップの成否はDFライン参加選手同士の連携平均に直結するため、最終ラインの連携が低いとラインDFが崩れやすくなります。
+        </div>
+        <div class="alert">
+          <strong>3. カンスト済み選手にもそのまま効く</strong><br>
+          試合前パイプラインの能力乗算は <code>1.000</code>（SSカンスト）で頭打ちになりますが、パス・クロス・ポストプレイの連携加算やチャンス時の <code>×(0.90〜1.10)</code> は<strong>カンスト済み選手にも上限なしで恩恵がある</strong>ため、終盤の完成チーム同士の対戦ほど連携差が勝敗を分けます。
+        </div>
       </div>
     </div>
   </section>

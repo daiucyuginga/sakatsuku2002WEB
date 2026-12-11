@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="サカつく2002 試合前の能力補正パイプライン（大会グレード・キャプテン・コンディション・ホーム・適性・勝利プレミアム・ゾーンプレス＆連携・疲労）の計算式と合算シミュレーター。">
+<meta property="og:site_name" content="ゲーム攻略データベース＆ツール集">
+<meta property="og:title" content="サカつく2002 試合前能力補正・AI内部計算まとめ">
+<meta property="og:description" content="試合開始時の各種能力補正の計算式・テーブル・合算シミュレーターをまとめたデータページ。">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://daiucyuginga.github.io/sakatsuku2002WEB/match/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏟️</text></svg>">
+<title>サカつく2002 試合前能力補正・AI内部計算まとめ</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --border: #dce2ea;
+    --text: #1e293b;
+    --muted: #64748b;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --ok: #059669;
+    --ok-soft: #ecfdf5;
+    --row-hover: #f8fafc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Yu Gothic UI", "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    font-size: 14px;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: #fff;
+    padding: 18px 24px 0;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+  }
+  .header-inner { max-width: 1480px; margin: 0 auto; }
+  .site-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-size: 12px; }
+  .site-nav a {
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    transition: background 0.15s, color 0.15s;
+  }
+  .site-nav a:hover { background: rgba(255,255,255,0.18); color: #fff; }
+  .site-nav a.current { background: rgba(255,255,255,0.22); color: #fff; font-weight: 700; }
+  h1 { margin: 0 0 4px; font-size: 20px; font-weight: 700; letter-spacing: 0.02em; }
+  .subtitle { margin: 0 0 14px; font-size: 12px; color: #cbd5e1; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab-btn {
+    border: none;
+    background: rgba(255,255,255,0.12);
+    color: #e2e8f0;
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s, color 0.15s;
+  }
+  .tab-btn:hover { background: rgba(255,255,255,0.22); }
+  .tab-btn.active { background: var(--bg); color: var(--accent); }
+  main { max-width: 1480px; margin: 18px auto 40px; padding: 0 16px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  h2 { margin: 0 0 10px; font-size: 16px; border-left: 4px solid var(--accent); padding-left: 10px; }
+  h3 { margin: 14px 0 8px; font-size: 14px; color: #0f172a; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .ctrl-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .ctrl-box h4 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+  }
+  .ctrl-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+  .ctrl-group:last-child { margin-bottom: 0; }
+  .ctrl-group label { font-size: 11px; font-weight: 700; color: var(--muted); display: flex; justify-content: space-between; }
+  select, input[type="number"], input[type="range"] {
+    width: 100%;
+    font-family: inherit;
+    font-size: 13px;
+  }
+  select, input[type="number"] {
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .kpi {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .kpi .k-label { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .kpi .k-val { font-size: 18px; font-weight: 700; margin-top: 2px; color: #0f172a; }
+  .kpi .k-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .kpi.accent { background: var(--accent-soft); border-color: #bfdbfe; }
+  .kpi.accent .k-val { color: var(--accent); }
+  .kpi.ok { background: var(--ok-soft); border-color: #a7f3d0; }
+  .kpi.ok .k-val { color: var(--ok); }
+  .kpi.warn { background: var(--warn-soft); border-color: #fde68a; }
+  .kpi.warn .k-val { color: var(--warn); }
+  .kpi.danger { background: var(--danger-soft); border-color: #fecaca; }
+  .kpi.danger .k-val { color: var(--danger); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  th {
+    background: #f1f5f9;
+    font-weight: 700;
+    color: #334155;
+    font-size: 12px;
+  }
+  tbody tr:hover { background: var(--row-hover); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .ctr { text-align: center; }
+  .mono { font-family: Consolas, "Courier New", monospace; font-size: 12px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .b-accent { background: var(--accent-soft); color: var(--accent); }
+  .b-ok { background: var(--ok-soft); color: var(--ok); }
+  .b-warn { background: var(--warn-soft); color: var(--warn); }
+  .b-danger { background: var(--danger-soft); color: var(--danger); }
+  .b-muted { background: #e2e8f0; color: #475569; }
+
+  .alert {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    margin: 10px 0;
+    font-size: 13px;
+  }
+  .alert.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+  .alert.danger { border-left-color: var(--danger); background: var(--danger-soft); }
+  .formula {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    overflow-x: auto;
+    margin: 8px 0;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+    gap: 16px;
+  }
+  .pos { color: var(--ok); font-weight: 700; }
+  .neg { color: var(--danger); font-weight: 700; }
+  .zero { color: var(--muted); }
+  .check-row { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text); margin-top: 6px; cursor: pointer; }
+  .check-row input { width: auto; }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <nav class="site-nav" aria-label="サイト内ナビゲーション">
+      <a href="../">トップ（一覧）</a>
+      <a href="../abroad/">留学・キャンプDB</a>
+      <a href="../growth/">成長・減衰グラフ</a>
+      <a href="../match/" class="current">試合前能力補正</a>
+    </nav>
+    <h1>サカつく2002 試合前能力補正・AI内部計算まとめ</h1>
+    <p class="subtitle">SLPM-65109（EEメモリ試合初期化パイプライン 0x00267370〜0x002673C4 / 0x002BE230）逆アセンブル解析結果</p>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="sim">合算シミュレーター</button>
+      <button class="tab-btn" data-tab="details">各補正の詳細・テーブル</button>
+      <button class="tab-btn" data-tab="bugs">実コード上のバグ・注意点</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: SIMULATOR -->
+  <section id="tab-sim" class="panel active">
+    <div class="card">
+      <h2>試合開始時 能力補正パイプライン 合算シミュレーター</h2>
+      <p style="margin:0 0 12px; color:var(--muted); font-size:13px;">
+        試合開始時、各選手の能力値（16bit: 0〜65535）は <code>0x002BE230</code> で <strong>0.000〜1.000（段階31=SSカンストが1.000）</strong> に正規化され、以下の順番で乗算・各段階ごとに <code>1.000</code> で上限クランプされます。
+      </p>
+
+      <div class="controls">
+        <div class="ctrl-box">
+          <h4>選手の基本能力・メンタリティ</h4>
+          <div class="ctrl-group">
+            <label><span>基本・身体 (0〜16) 元段階</span><span id="lbl-base-phys">20</span></label>
+            <input type="range" id="in-base-phys" min="0" max="31" step="1" value="20">
+          </div>
+          <div class="ctrl-group">
+            <label><span>メンタル・適性等 (24〜51) 元段階</span><span id="lbl-base-ment">20</span></label>
+            <input type="range" id="in-base-ment" min="0" max="31" step="1" value="20">
+          </div>
+          <div class="ctrl-group">
+            <label><span>選手メンタリティ (0〜9段階)</span><span id="lbl-ment">5</span></label>
+            <input type="range" id="in-ment" min="0" max="9" step="1" value="5">
+          </div>
+        </div>
+
+        <div class="ctrl-box">
+          <h4>① 大会グレード &amp; ② キャプテン</h4>
+          <div class="ctrl-group">
+            <label><span>大会グレード (0〜7)</span></label>
+            <select id="in-grade">
+              <option value="0">0 (補正なし)</option>
+              <option value="1">1 (補正なし)</option>
+              <option value="2">2 (補正なし)</option>
+              <option value="3">3 (±2%)</option>
+              <option value="4">4 (±4%)</option>
+              <option value="5" selected>5 (±6%)</option>
+              <option value="6">6 (±8%)</option>
+              <option value="7">7 最高格 (±10%)</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <label><span>キャプテン状態</span></label>
+            <select id="in-cap-state">
+              <option value="none">未設定 / ベンチ外 (×1.000)</option>
+              <option value="starter" selected>スタメン出場中 (最大+6.0%)</option>
+              <option value="bench">ベンチ控え (最大+3.0%)</option>
+              <option value="out2">途中離脱 status=2 (×0.950)</option>
+              <option value="out3">途中離脱 status=3 (×0.900)</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <label><span>キャプテン統率力 (段階 0〜31)</span><span id="lbl-cap-lead">24</span></label>
+            <input type="range" id="in-cap-lead" min="0" max="31" step="1" value="24">
+          </div>
+        </div>
+
+        <div class="ctrl-box">
+          <h4>③ コンディション &amp; ④ ホーム</h4>
+          <div class="ctrl-group">
+            <label><span>コンディション絶対値 |cond|</span><span id="lbl-cond">28000</span></label>
+            <input type="range" id="in-cond" min="0" max="32000" step="500" value="28000">
+          </div>
+          <div class="ctrl-group">
+            <label><span>ホームアドバンテージ</span></label>
+            <select id="in-home-on">
+              <option value="0">アウェイ / 中立地 (なし)</option>
+              <option value="1" selected>ホーム開催 (適用)</option>
+            </select>
+          </div>
+          <div class="ctrl-group">
+            <label><span>スタジアムLv (0〜6) / 動員率 (%)</span><span id="lbl-home-sub">Lv3 / 85%</span></label>
+            <div style="display:flex; gap:6px;">
+              <input type="number" id="in-stad-lv" min="0" max="6" value="3" title="スタジアムLv 0..6">
+              <input type="number" id="in-attend" min="0" max="100" value="85" title="動員率 %">
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-box">
+          <h4>⑥ 適性・⑦ プレミアム・⑨ 疲労</h4>
+          <div class="ctrl-group">
+            <label><span>配置ポジション適性 (0〜31)</span><span id="lbl-pos-apt">26</span></label>
+            <input type="range" id="in-pos-apt" min="0" max="31" step="1" value="26">
+          </div>
+          <div class="ctrl-group">
+            <label><span>配置サイド適性 (0〜31)</span><span id="lbl-side-apt">26</span></label>
+            <input type="range" id="in-side-apt" min="0" max="31" step="1" value="26">
+          </div>
+          <div class="ctrl-group">
+            <label><span>勝利プレミアム (スタメン11人)</span></label>
+            <select id="in-prem">
+              <option value="1.000">0: 0万円 (×1.000)</option>
+              <option value="1.016">1: 100万円 (×1.016 / +1.6%)</option>
+              <option value="1.020" selected>2: 300万円 (×1.020 / +2.0%)</option>
+              <option value="1.024">3: 600万円 (×1.024 / +2.4%)</option>
+              <option value="1.028">4: 1000万円 (×1.028 / +2.8%)</option>
+              <option value="1.032">5: 3000万円 (×1.032 / +3.2%)</option>
+              <option value="1.036">6: 5000万円 (×1.036 / +3.6%)</option>
+              <option value="1.040">7: 1億円 (×1.040 / +4.0%)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center; margin-top:10px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <label style="font-size:12px; font-weight:700; color:var(--muted);">⑨ 疲労度 (+0xA2):</label>
+          <input type="range" id="in-fatigue" min="0" max="32000" step="500" value="3000" style="width:160px;">
+          <span id="lbl-fatigue" class="mono">3000</span>
+        </div>
+        <label class="check-row">
+          <input type="checkbox" id="in-ssub">
+          <span>⑤ スーパーサブを仮想ONにする（※実機ではバグにより後半以降ほぼ発動しません）</span>
+        </label>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi accent">
+          <div class="k-label">最終値：基本・身体 (0〜16)</div>
+          <div class="k-val" id="kpi-phys-val">-</div>
+          <div class="k-sub" id="kpi-phys-sub">-</div>
+        </div>
+        <div class="kpi ok">
+          <div class="k-label">最終値：メンタル・適性等 (24〜51)</div>
+          <div class="k-val" id="kpi-ment-val">-</div>
+          <div class="k-sub" id="kpi-ment-sub">-</div>
+        </div>
+        <div class="kpi" id="kpi-fat-box">
+          <div class="k-label">⑨ 初期スタミナ倍率 (疲労度反映)</div>
+          <div class="k-val" id="kpi-fat-val">-</div>
+          <div class="k-sub" id="kpi-fat-sub">-</div>
+        </div>
+      </div>
+
+      <h3>パイプライン別 推移詳細</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>実行順 / 補正項目</th>
+            <th class="num">今回倍率</th>
+            <th class="num">基本・身体 (0〜16)</th>
+            <th class="num">段階換算</th>
+            <th class="num">メンタル・適性等 (24〜51)</th>
+            <th class="num">段階換算</th>
+            <th>備考・適用条件</th>
+          </tr>
+        </thead>
+        <tbody id="sim-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 2: DETAILS -->
+  <section id="tab-details" class="panel">
+    <div class="card">
+      <h2>共通仕様：内部値表現・対象項目・パイプライン順序</h2>
+      <div class="formula">内部値 (0.000 〜 1.000) = ( 段階(0〜31) + 次の段階までの端数(0.0〜1.0) ) / 32.0   [関数 0x002BE230]</div>
+      <div class="grid-2">
+        <div>
+          <h3>52能力項目の区分</h3>
+          <table>
+            <thead><tr><th>インデックス</th><th>分類</th><th>補正の掛かり方</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">0 〜 16 (17項目)</td><td>基本・身体（タックル〜走力）</td><td><span class="badge b-accent">③コンディション対象</span> ＋ 全般補正</td></tr>
+              <tr><td class="mono">17 〜 23 (7項目)</td><td>意識・役割（攻撃意欲〜パサー）</td><td><span class="badge b-muted">すべての乗算補正から除外</span></td></tr>
+              <tr><td class="mono">24 〜 51 (28項目)</td><td>メンタル4 / 適性9 / 戦術7 / システム8</td><td><span class="badge b-ok">②キャプテン対象</span> ＋ 全般補正</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3>実行順（0x00267370 〜 0x002673C4）</h3>
+          <ol style="margin:6px 0 0; padding-left:20px; font-size:13px;">
+            <li><strong>大会グレード補正</strong>（<code>0x00265950</code>）— 45項目</li>
+            <li><strong>キャプテン補正</strong>（<code>0x00265BA0</code>）— 後半28項目（24〜51）</li>
+            <li><strong>コンディション補正</strong>（<code>0x00265E40</code>）— 前半17項目（0〜16）</li>
+            <li><strong>ホームアドバンテージ</strong>（<code>0x00266060</code>）— 45項目</li>
+            <li><strong>スーパーサブ補正</strong>（<code>0x002662D0</code>）— ※実機バグあり</li>
+            <li><strong>配置ポジション・サイド適性</strong>（<code>0x002665E0</code>）— 45項目</li>
+            <li><strong>勝利プレミアム補正</strong>（<code>0x002669B0</code>）— スタメン11人の45項目</li>
+            <li><strong>ゾーンプレス＆連携係数</strong>（<code>0x00266BA0</code>）— チーム戦術係数</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>① 大会グレード補正（0x00265950）</h2>
+        <p style="margin:0 0 6px; font-size:13px;">両チームの登録16人全員（45項目）に適用。大会グレード（<code>0〜7</code>）と各選手のメンタリティ（<code>0〜9</code>）でテーブル <code>0x003E2930</code> を参照します。</p>
+        <table>
+          <thead>
+            <tr><th>Grade</th><th>M0</th><th>M1</th><th>M2</th><th>M3</th><th>M4</th><th>M5</th><th>M6</th><th>M7</th><th>M8</th><th>M9</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>0〜2</td><td colspan="10" class="ctr zero">全員 0%（補正なし）</td></tr>
+            <tr><td>3</td><td class="neg">-2%</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="pos">+2%</td></tr>
+            <tr><td>4</td><td class="neg">-4%</td><td class="neg">-2%</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="pos">+2%</td><td class="pos">+4%</td></tr>
+            <tr><td>5</td><td class="neg">-6%</td><td class="neg">-4%</td><td class="neg">-2%</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="pos">+2%</td><td class="pos">+4%</td><td class="pos">+6%</td></tr>
+            <tr><td>6</td><td class="neg">-8%</td><td class="neg">-6%</td><td class="neg">-4%</td><td class="neg">-2%</td><td>0</td><td>0</td><td class="pos">+2%</td><td class="pos">+4%</td><td class="pos">+6%</td><td class="pos">+8%</td></tr>
+            <tr><td>7</td><td class="neg">-10%</td><td class="neg">-8%</td><td class="neg">-6%</td><td class="neg">-4%</td><td class="neg">-2%</td><td class="pos">+2%</td><td class="pos">+4%</td><td class="pos">+6%</td><td class="pos">+8%</td><td class="pos">+10%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>② キャプテン補正（0x00265BA0）</h2>
+        <p style="margin:0 0 6px; font-size:13px;">登録16人全員の <strong>後半28項目（24〜51）のみ</strong> に適用（基本・身体 0〜16 には掛からない）。キャプテンの統率力（大会グレード適用後の <code>0.000〜1.000</code>）を参照します。</p>
+        <table>
+          <thead><tr><th>キャプテン状態</th><th>計算式</th><th>効果（統率力1.0時）</th></tr></thead>
+          <tbody>
+            <tr><td>スタメン出場中</td><td class="mono">1.00 + 0.06 × 統率力</td><td class="pos">最大 ×1.060 (+6.0%)</td></tr>
+            <tr><td>ベンチ控え</td><td class="mono">1.00 + 0.03 × 統率力</td><td class="pos">最大 ×1.030 (+3.0%)</td></tr>
+            <tr><td>未設定 / ベンチ外</td><td class="mono">1.000</td><td class="zero">±0.0%</td></tr>
+            <tr><td>途中離脱 (status=2)</td><td class="mono">0.950</td><td class="neg">×0.950 (-5.0%)</td></tr>
+            <tr><td>途中離脱 (status=3)</td><td class="mono">0.900</td><td class="neg">×0.900 (-10.0%)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>③ コンディション補正（0x00265E40）</h2>
+        <p style="margin:0 0 6px; font-size:13px;">登録16人全員の <strong>前半17項目（0〜16：基本・身体）のみ</strong> に適用。上り/下りの符号は無視され、絶対値 <code>c = abs(cond)</code>（<code>0〜32000</code>）による連続線形計算です。</p>
+        <table>
+          <thead><tr><th>コンディション帯 (c)</th><th>計算式</th><th>倍率レンジ</th></tr></thead>
+          <tbody>
+            <tr><td>24001 〜 32000 (好調〜絶好調)</td><td class="mono">1.00 + (c - 24000) / 60000</td><td class="pos">×1.000 〜 ×1.133 (+13.3%)</td></tr>
+            <tr><td>16000 〜 24000 (普通)</td><td class="mono">1.000</td><td class="zero">×1.000 (±0.0%)</td></tr>
+            <tr><td>0 〜 15999 (不調〜絶不調)</td><td class="mono">1.00 - (16000 - c) / 100000</td><td class="neg">×1.000 〜 ×0.840 (-16.0%)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>④ ホームアドバンテージ（0x00266060）</h2>
+        <p style="margin:0 0 6px; font-size:13px;">ホーム側チームのみ（45項目）。<code>1.00 + スタジアム基本値(5.0%〜8.0%, Lv0〜6) × 発揮率</code>。</p>
+        <table>
+          <thead><tr><th>観客動員率</th><th class="num">減衰値</th><th class="num">発揮率</th><th class="num">Lv0 (5%)</th><th class="num">Lv6 (8%)</th></tr></thead>
+          <tbody>
+            <tr><td>95% 〜 100%</td><td class="num mono">0</td><td class="num pos">100%</td><td class="num pos">+5.00%</td><td class="num pos">+8.00%</td></tr>
+            <tr><td>85% 〜 95%未満</td><td class="num mono">10</td><td class="num pos">90%</td><td class="num pos">+4.50%</td><td class="num pos">+7.20%</td></tr>
+            <tr><td>70% 〜 85%未満</td><td class="num mono">25</td><td class="num pos">75%</td><td class="num pos">+3.75%</td><td class="num pos">+6.00%</td></tr>
+            <tr><td>50% 〜 70%未満</td><td class="num mono">50</td><td class="num pos">50%</td><td class="num pos">+2.50%</td><td class="num pos">+4.00%</td></tr>
+            <tr><td>30% 〜 50%未満</td><td class="num mono">75</td><td class="num pos">25%</td><td class="num pos">+1.25%</td><td class="num pos">+2.00%</td></tr>
+            <tr><td>15% 〜 30%未満</td><td class="num mono">100</td><td class="num zero">0%</td><td class="num zero">±0.00%</td><td class="num zero">±0.00%</td></tr>
+            <tr><td>5% 〜 15%未満</td><td class="num mono">120</td><td class="num neg">-20%</td><td class="num neg">-1.00%</td><td class="num neg">-1.60%</td></tr>
+            <tr><td>0% 〜 5%未満 <span class="badge b-danger">バグ</span></td><td class="num mono">-56 (200)</td><td class="num pos">+156%</td><td class="num pos">+7.80%</td><td class="num pos">+12.48%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>⑥ 配置ポジション・サイド適性（0x002665E0）</h2>
+        <p style="margin:0 0 6px; font-size:13px;">登録選手の45項目に適用。配置されたポジションとサイド（左/中央/右）の適性値（<code>0.0〜1.0</code>）から加算計算されます。</p>
+        <div class="formula">倍率 = 1.00 + 0.1 × 配置ポジション適性 + (配置サイド適性 - 0.8) / 2.6</div>
+        <table>
+          <thead><tr><th>要素</th><th>範囲 (段階 0 〜 31カンスト)</th><th>補正寄与</th></tr></thead>
+          <tbody>
+            <tr><td>配置ポジション適性 (GK〜FW)</td><td class="mono">0.000 〜 1.000</td><td class="pos">0.0% 〜 +10.0%（常にプラス）</td></tr>
+            <tr><td>配置サイド適性 (左/中央/右)</td><td class="mono">0.000 〜 1.000 (基準 0.8)</td><td><span class="neg">-30.8%</span> 〜 <span class="pos">+7.7%</span></td></tr>
+            <tr><td><strong>合計レンジ</strong></td><td class="mono">両0 〜 両1.0</td><td><span class="neg">×0.692 (-30.8%)</span> 〜 <span class="pos">×1.177 (+17.7%)</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>⑦ 勝利プレミアム補正（0x002669B0）</h2>
+        <p style="margin:0 0 6px; font-size:13px;">設定値は試合設定ワーク <code>0x0050143C</code> に保持され、キックオフ時に<strong>スタメン11人のみ</strong>（45項目）へテーブル <code>0x003E2B10</code> の倍率が掛かります。</p>
+        <table>
+          <thead><tr><th>段階</th><th>金額</th><th class="num">補正倍率</th><th class="num">上昇率</th><th>備考</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>0万円</td><td class="num mono">1.000</td><td class="num zero">+0.0%</td><td>無補正</td></tr>
+            <tr><td>1</td><td>100万円</td><td class="num mono">1.016</td><td class="num pos">+1.6%</td><td>コスパ最良の初段</td></tr>
+            <tr><td>2</td><td>300万円</td><td class="num mono">1.020</td><td class="num pos">+2.0%</td><td>以降 +0.4% 刻み</td></tr>
+            <tr><td>3</td><td>600万円</td><td class="num mono">1.024</td><td class="num pos">+2.4%</td><td></td></tr>
+            <tr><td>4</td><td>1000万円</td><td class="num mono">1.028</td><td class="num pos">+2.8%</td><td></td></tr>
+            <tr><td>5</td><td>3000万円</td><td class="num mono">1.032</td><td class="num pos">+3.2%</td><td></td></tr>
+            <tr><td>6</td><td>5000万円</td><td class="num mono">1.036</td><td class="num pos">+3.6%</td><td></td></tr>
+            <tr><td>7</td><td>1億円</td><td class="num mono">1.040</td><td class="num pos">+4.0%</td><td>最大段階</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>⑧ ゾーンプレス＆連携係数（0x00266BA0）</h2>
+        <p style="margin:0 0 6px; font-size:13px;">能力値乗算ではなく、戦術「ゾーンプレス」ON（<code>team+0xB07 != 0</code>）時にスタメンのゾーンプレス適性平均 <code>Z</code> と選手間連携平均 <code>L</code> から算出（OFF時はすべて <code>1.0</code>）。</p>
+        <table>
+          <thead><tr><th>アドレス</th><th>係数名</th><th>計算式</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">0x0041D620</td><td>スタミナ消費倍率</td><td class="mono">1.0 + (4.0 - Z) / 20.0  (×1.15〜×1.20)</td></tr>
+            <tr><td class="mono">0x0041D624</td><td>プレス効果係数</td><td class="mono">(1.0 + (Z - 0.3) / 4.0) × (1.0 + (L - 0.3) / 4.0)</td></tr>
+            <tr><td class="mono">0x0041D61C</td><td>プレス連携係数</td><td class="mono">Z × (1.0 + (L - 0.3) / 4.0)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>⑨ 別枠：疲労度による初期スタミナ低下（0x00266F84）</h2>
+        <p style="margin:0 0 6px; font-size:13px;">試合開始時の初期スタミナに、選手の疲労度 <code>F</code>（<code>+0xA2</code>）に応じた倍率が乗算されます。</p>
+        <table>
+          <thead><tr><th>疲労度 (F)</th><th>計算式</th><th>初期スタミナ倍率</th></tr></thead>
+          <tbody>
+            <tr><td>F &lt;= 10000</td><td class="mono">1.000</td><td class="zero">×1.000（低下なし）</td></tr>
+            <tr><td>10001 〜 24000</td><td class="mono">1.00 - (F - 10000) / 70000</td><td class="neg">×1.000 〜 ×0.800（最大 -20%）</td></tr>
+            <tr><td>F &gt;= 24001</td><td class="mono">0.80 - (F - 24000) / 25000</td><td class="neg">×0.800 〜 ×0.480（F=32000時 -52%）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: BUGS & NOTES -->
+  <section id="tab-bugs" class="panel">
+    <div class="card">
+      <h2>実コード上で確認されたバグ・仕様上の注意点</h2>
+
+      <div class="alert danger">
+        <strong>1. スーパーサブ補正（0x002662D0）が実質ほぼ機能していないバグ（2重バグ）</strong><br>
+        本来の計算式は <code>倍率 = 1.00 + (abs(cond) - 7000) / 100000</code>（絶好調32000で <strong>×1.250 / +25%</strong>）ですが、実コードには以下の2つの致命的バグがあります。
+        <ul style="margin:6px 0 0; padding-left:20px;">
+          <li><strong>ピリオド判定が逆（<code>0x002662F0: bgtz v1, 0x2665b4</code>）</strong>：試合ピリオド（<code>0x0041ABE0</code>）が <code>&gt; 0</code>（後半・延長）のときに即リターンしてしまい、キックオフ直前（<code>0</code>）しか通過しません。</li>
+          <li><strong>選手ループの分岐先ミス（<code>0x002663B8: beq a0, zero, 0x2665a0</code>）</strong>：スーパーサブ特性を持たない選手に当たると、次の選手へ進む（<code>continue: 0x0026658C</code>）のではなく<strong>チームループ終了（<code>break: 0x002665A0</code>）</strong>に飛びます。このため <code>slot 0</code>（先頭＝GK）がスーパーサブでない限り、他の選手は一切チェックされません。</li>
+        </ul>
+      </div>
+
+      <div class="alert warn">
+        <strong>2. ホームアドバンテージ「動員率 0〜5%未満」の符号付きバイト誤読バグ（0x00266148）</strong><br>
+        動員率テーブル <code>0x003E2990</code> の先頭エントリ（0〜5%未満）には減衰値 <code>200 (0xC8)</code>（本来は発揮率 -100% 相当の意図）が入っていますが、命令が符号付きロード <code>lb</code> になっているため <strong><code>-56</code></strong> として読み込まれます。<br>
+        その結果、<code>1.00 - (-56) × 0.01 = +1.56</code>（<strong>発揮率 +156%</strong>）となり、観客が極端に少ない（5%未満）ときに限り、満員時（100%）を上回る <strong>+7.80%〜+12.48%</strong> の補正が掛かってしまいます。
+      </div>
+
+      <div class="alert warn">
+        <strong>3. ゾーンプレス連携集計ループのカウンタ取り違えバグ（0x00266CE8）</strong><br>
+        スタメン11人の総当たりペアで選手間連携を集計する内側ループ（<code>0x00266C8C〜0x00266CF4</code>）の末尾 <code>0x00266CE8</code> において、内側カウンタ <code>s2</code> ではなく外側カウンタ <code>s1</code> を <code>addiu s1, s1, 1</code> してしまっています。そのため全ペアの正確な平均ではなく、偏ったペアのみの集計になっています。
+      </div>
+
+      <div class="alert">
+        <strong>4. 上限クランプ「1.000」と再設定仕様</strong><br>
+        <ul style="margin:6px 0 0; padding-left:20px;">
+          <li>すべての能力乗算補正は <strong>1回掛けるごとに <code>1.000</code>（段階31=SSカンスト）で頭打ち</strong> になります。元からカンスト付近の選手はそれ以上伸びません。</li>
+          <li><strong>勝利プレミアム</strong> は「今回段階 − 前回段階（<code>0x0041ABC7</code>）」の差分が正のときだけ発動する構造になっており、セーブステート比較時（設定画面直後）は <code>0x0050143C</code> の選択肢番号のみが変化します。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const GRADE_TABLE = [
+  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  [-2, 0, 0, 0, 0, 0, 0, 0, 0, 2],
+  [-4, -2, 0, 0, 0, 0, 0, 0, 2, 4],
+  [-6, -4, -2, 0, 0, 0, 0, 2, 4, 6],
+  [-8, -6, -4, -2, 0, 0, 2, 4, 6, 8],
+  [-10, -8, -6, -4, -2, 2, 4, 6, 8, 10]
+];
+const STAD_BASE = [0.050, 0.055, 0.060, 0.065, 0.070, 0.075, 0.080];
+const ATTEND_PENALTY = [-56, 120, 120, 100, 100, 100, 75, 75, 75, 75, 50, 50, 50, 50, 25, 25, 25, 10, 10, 0, 0];
+
+function clamp1(x) {
+  return x > 1.0 ? 1.0 : (x < 0.0 ? 0.0 : x);
+}
+
+function stageToFloat(st) {
+  // 段階0..31の代表値として (st + 0.5)/32.0 ではなく、段階境界(st/32)とカンスト(st=31時1.0)が直感的なので
+  // 段階31は31.5/32、または各段階中央値 (st + 0.5) / 32.0 とする
+  return (st + 0.5) / 32.0;
+}
+
+function fmtMult(m) {
+  const pct = (m - 1.0) * 100;
+  const sign = pct > 0.0001 ? "+" : "";
+  const cls = pct > 0.0001 ? "pos" : (pct < -0.0001 ? "neg" : "zero");
+  return `<span class="${cls}">×${m.toFixed(3)} (${sign}${pct.toFixed(1)}%)</span>`;
+}
+
+function fmtVal(v, clamped) {
+  const badge = clamped ? ` <span class="badge b-warn">上限1.0</span>` : "";
+  return `<span class="mono">${v.toFixed(3)}</span>${badge}`;
+}
+
+function fmtRank(v) {
+  const lv = v * 32.0;
+  return `<span class="mono">${lv.toFixed(1)}</span>`;
+}
+
+function updateSim() {
+  const basePhysSt = Number(document.getElementById("in-base-phys").value);
+  const baseMentSt = Number(document.getElementById("in-base-ment").value);
+  const mentLv = Number(document.getElementById("in-ment").value);
+  const grade = Number(document.getElementById("in-grade").value);
+  const capState = document.getElementById("in-cap-state").value;
+  const capLeadSt = Number(document.getElementById("in-cap-lead").value);
+  const cond = Number(document.getElementById("in-cond").value);
+  const homeOn = document.getElementById("in-home-on").value === "1";
+  const stadLv = Math.max(0, Math.min(6, Number(document.getElementById("in-stad-lv").value) || 0));
+  const attend = Math.max(0, Math.min(100, Number(document.getElementById("in-attend").value) || 0));
+  const posAptSt = Number(document.getElementById("in-pos-apt").value);
+  const sideAptSt = Number(document.getElementById("in-side-apt").value);
+  const premMult = Number(document.getElementById("in-prem").value);
+  const fatigue = Number(document.getElementById("in-fatigue").value);
+  const ssubOn = document.getElementById("in-ssub").checked;
+
+  document.getElementById("lbl-base-phys").textContent = basePhysSt;
+  document.getElementById("lbl-base-ment").textContent = baseMentSt;
+  document.getElementById("lbl-ment").textContent = mentLv;
+  document.getElementById("lbl-cap-lead").textContent = capLeadSt;
+  document.getElementById("lbl-cond").textContent = cond;
+  document.getElementById("lbl-home-sub").textContent = `Lv${stadLv} / ${attend}%`;
+  document.getElementById("lbl-pos-apt").textContent = posAptSt;
+  document.getElementById("lbl-side-apt").textContent = sideAptSt;
+  document.getElementById("lbl-fatigue").textContent = fatigue;
+
+  let vPhys = stageToFloat(basePhysSt);
+  let vMent = stageToFloat(baseMentSt);
+  const initPhys = vPhys;
+  const initMent = vMent;
+
+  const rows = [];
+  rows.push({
+    name: "初期値（試合開始時正規化）",
+    multHtml: `<span class="mono">1.000</span>`,
+    phys: vPhys, cPhys: false,
+    ment: vMent, cMent: false,
+    note: "0x002BE230: (段階 + 端数) / 32.0"
+  });
+
+  // 1. 大会グレード
+  const gMult = 1.0 + GRADE_TABLE[grade][mentLv] / 100.0;
+  const p1 = vPhys * gMult, m1 = vMent * gMult;
+  vPhys = clamp1(p1); vMent = clamp1(m1);
+  rows.push({
+    name: "① 大会グレード補正",
+    multHtml: fmtMult(gMult),
+    phys: vPhys, cPhys: p1 > 1.0,
+    ment: vMent, cMent: m1 > 1.0,
+    note: `Grade ${grade} × メンタリティ ${mentLv}（45項目）`
+  });
+
+  // 2. キャプテン
+  const capLeadFloat = stageToFloat(capLeadSt);
+  let cMult = 1.0;
+  if (capState === "starter") cMult = 1.0 + 0.06 * capLeadFloat;
+  else if (capState === "bench") cMult = 1.0 + 0.03 * capLeadFloat;
+  else if (capState === "out2") cMult = 0.95;
+  else if (capState === "out3") cMult = 0.90;
+  const m2 = vMent * cMult;
+  vMent = clamp1(m2);
+  rows.push({
+    name: "② キャプテン補正",
+    multHtml: fmtMult(cMult),
+    phys: vPhys, cPhys: false,
+    ment: vMent, cMent: m2 > 1.0,
+    note: "後半28項目（24〜51）のみ適用 / 基本・身体は対象外"
+  });
+
+  // 3. コンディション
+  let condMult = 1.0;
+  if (cond >= 24001) condMult = 1.0 + (cond - 24000) / 60000.0;
+  else if (cond <= 15999) condMult = 1.0 - (16000 - cond) / 100000.0;
+  const p3 = vPhys * condMult;
+  vPhys = clamp1(p3);
+  rows.push({
+    name: "③ コンディション補正",
+    multHtml: fmtMult(condMult),
+    phys: vPhys, cPhys: p3 > 1.0,
+    ment: vMent, cMent: false,
+    note: "前半17項目（0〜16）のみ適用 / メンタル・適性は対象外"
+  });
+
+  // 4. ホームアドバンテージ
+  let hMult = 1.0;
+  let hNote = "アウェイ / 中立地のためなし";
+  if (homeOn) {
+    const idx = Math.min(20, Math.floor(attend / 5));
+    const pen = ATTEND_PENALTY[idx];
+    const eff = 1.0 - pen / 100.0;
+    hMult = 1.0 + STAD_BASE[stadLv] * eff;
+    hNote = `Lv${stadLv}(+${(STAD_BASE[stadLv]*100).toFixed(1)}%) × 発揮率${(eff*100).toFixed(0)}%${idx===0?" [バグ帯]":""}`;
+  }
+  const p4 = vPhys * hMult, m4 = vMent * hMult;
+  vPhys = clamp1(p4); vMent = clamp1(m4);
+  rows.push({
+    name: "④ ホームアドバンテージ",
+    multHtml: fmtMult(hMult),
+    phys: vPhys, cPhys: p4 > 1.0,
+    ment: vMent, cMent: m4 > 1.0,
+    note: hNote
+  });
+
+  // 5. スーパーサブ
+  let sMult = 1.0;
+  if (ssubOn) {
+    sMult = 1.0 + (cond - 7000) / 100000.0;
+    const p5 = vPhys * sMult, m5 = vMent * sMult;
+    vPhys = clamp1(p5); vMent = clamp1(m5);
+    rows.push({
+      name: "⑤ スーパーサブ（仮想）",
+      multHtml: fmtMult(sMult),
+      phys: vPhys, cPhys: p5 > 1.0,
+      ment: vMent, cMent: m5 > 1.0,
+      note: "※実機ではバグにより後半以降ほぼ未発動"
+    });
+  } else {
+    rows.push({
+      name: "⑤ スーパーサブ",
+      multHtml: `<span class="zero">×1.000 (未発動)</span>`,
+      phys: vPhys, cPhys: false,
+      ment: vMent, cMent: false,
+      note: "実機はバグのため通常発動せず"
+    });
+  }
+
+  // 6. ポジション・サイド適性
+  const posFloat = stageToFloat(posAptSt);
+  const sideFloat = stageToFloat(sideAptSt);
+  const aptMult = 1.0 + 0.1 * posFloat + (sideFloat - 0.8) / 2.6;
+  const p6 = vPhys * aptMult, m6 = vMent * aptMult;
+  vPhys = clamp1(p6); vMent = clamp1(m6);
+  rows.push({
+    name: "⑥ ポジション＋サイド適性",
+    multHtml: fmtMult(aptMult),
+    phys: vPhys, cPhys: p6 > 1.0,
+    ment: vMent, cMent: m6 > 1.0,
+    note: `Pos(${posFloat.toFixed(2)}) + Side(${sideFloat.toFixed(2)})`
+  });
+
+  // 7. 勝利プレミアム
+  const p7 = vPhys * premMult, m7 = vMent * premMult;
+  vPhys = clamp1(p7); vMent = clamp1(m7);
+  rows.push({
+    name: "⑦ 勝利プレミアム",
+    multHtml: fmtMult(premMult),
+    phys: vPhys, cPhys: p7 > 1.0,
+    ment: vMent, cMent: m7 > 1.0,
+    note: "スタメン11人のみ（45項目）"
+  });
+
+  // Render table
+  const tbody = document.getElementById("sim-tbody");
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td><strong>${r.name}</strong></td>
+      <td class="num">${r.multHtml}</td>
+      <td class="num">${fmtVal(r.phys, r.cPhys)}</td>
+      <td class="num">${fmtRank(r.phys)}</td>
+      <td class="num">${fmtVal(r.ment, r.cMent)}</td>
+      <td class="num">${fmtRank(r.ment)}</td>
+      <td style="font-size:12px; color:var(--muted);">${r.note}</td>
+    </tr>
+  `).join("");
+
+  // KPIs
+  const physRatio = vPhys / initPhys;
+  const mentRatio = vMent / initMent;
+  document.getElementById("kpi-phys-val").textContent = `${vPhys.toFixed(3)} (段階 ${(vPhys * 32).toFixed(1)})`;
+  document.getElementById("kpi-phys-sub").textContent = `元 ${initPhys.toFixed(3)} → 実質倍率 ×${physRatio.toFixed(3)} (${((physRatio-1)*100)>=0?"+":""}${((physRatio-1)*100).toFixed(1)}%)`;
+
+  document.getElementById("kpi-ment-val").textContent = `${vMent.toFixed(3)} (段階 ${(vMent * 32).toFixed(1)})`;
+  document.getElementById("kpi-ment-sub").textContent = `元 ${initMent.toFixed(3)} → 実質倍率 ×${mentRatio.toFixed(3)} (${((mentRatio-1)*100)>=0?"+":""}${((mentRatio-1)*100).toFixed(1)}%)`;
+
+  let fatMult = 1.0;
+  if (fatigue >= 24001) fatMult = 0.8 - (fatigue - 24000) / 25000.0;
+  else if (fatigue >= 10001) fatMult = 1.0 - (fatigue - 10000) / 70000.0;
+  fatMult = Math.max(0.0, fatMult);
+
+  const fatBox = document.getElementById("kpi-fat-box");
+  fatBox.className = "kpi " + (fatMult < 0.8 ? "danger" : (fatMult < 1.0 ? "warn" : ""));
+  document.getElementById("kpi-fat-val").textContent = `×${fatMult.toFixed(3)} (${((fatMult-1)*100).toFixed(1)}%)`;
+  document.getElementById("kpi-fat-sub").textContent = fatigue <= 10000 ? "10000以下：初期スタミナ低下なし" : (fatigue <= 24000 ? "10001〜24000：最大-20%低下" : "24001〜：急激な低下帯");
+}
+
+// Tabs
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+// Bind inputs
+document.querySelectorAll("#tab-sim input, #tab-sim select").forEach(el => {
+  el.addEventListener("input", updateSim);
+  el.addEventListener("change", updateSim);
+});
+updateSim();
+</script>
+</body>
+</html>

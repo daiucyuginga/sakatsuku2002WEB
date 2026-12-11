@@ -655,6 +655,47 @@
     </div>
 
     <div class="card">
+      <h2>解説⑤：積極性（0〜7）と判断力（26）の試合中挙動</h2>
+      <p style="margin:0 0 8px; font-size:13px;">
+        <strong>積極性（<code>+0x1C</code> bit 6〜8：<code>0〜7</code>）</strong> と <strong>判断力（<code>stat 26</code>：<code>0.000〜1.000</code>）</strong> は、シュートやパスの成否・ファウル率ではなく<strong>「どこへ出すか／どこへ運ぶか」の候補選択</strong>でペアになって使われます。
+      </p>
+      <div class="formula">候補評価スコア = 100 × ( w × (積極性(0〜7) / 7.0) + (1 - w) × 判断力(26) )</div>
+      <table>
+        <thead><tr><th>処理名 / アドレス</th><th>参照パラメータ</th><th>役割・挙動</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>通常パスのターゲット選択</strong><br><span class="mono">SelectPassTrgt (0x00268FF0 / 0x0026905C)</span></td>
+            <td>積極性 ＋ 判断力</td>
+            <td>パス先候補の選出スコア（前向き・チャレンジングな位置をどれだけ好むか）</td>
+          </tr>
+          <tr>
+            <td><strong>ドリブル進行方向の決定</strong><br><span class="mono">CalcDribblePos (0x00269700, 979C / 0x00269768, 9804)</span></td>
+            <td>積極性 ＋ 判断力</td>
+            <td>ドリブルでどの位置・方向へ仕掛けるかの選出スコア（各2箇所）</td>
+          </tr>
+          <tr>
+            <td><strong>フリーキック時のパス先選択</strong><br><span class="mono">SelectPassTrgt (0x002768A8 / 0x00276914)</span></td>
+            <td>積極性 ＋ 判断力</td>
+            <td>FK時のパス先候補の選出スコア</td>
+          </tr>
+          <tr>
+            <td><strong>コーナーキック時のターゲット選択</strong><br><span class="mono">0x00270AE0 / 0x00270B04</span></td>
+            <td>判断力のみ</td>
+            <td>CKキッカーが誰を狙うかの選出判定で参照</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="alert" style="margin-top:10px; font-size:12.5px;">
+        <strong>特徴と補正の掛かり方：</strong><br>
+        <ul style="margin:4px 0 0; padding-left:18px;">
+          <li><strong>積極性（<code>+0x1C</code> bit 6〜8）</strong>：ファウル率・カード率・タックル強度には一切使われておらず、試合前補正も掛かりません。</li>
+          <li><strong>判断力（<code>26</code>）</strong>：シュート精度やパス成功率の直接成否判定には使われず、コース・ターゲット選択専用です。ただし後半28項目に含まれるため、キャプテン・適性・ホーム等の試合前補正適用後の値が参照されます。</li>
+          <li><strong>傾向の違い</strong>：積極性が高いほどチャレンジングな候補寄り、判断力が高いほど的確・安全寄りの候補を選びやすくなります。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
       <h2>考察：パイプライン順序・上限クランプ（1.000）からの実践的ポイント</h2>
       <div class="alert">
         <strong>1. 適性経由の「間接波及（2重効果）」</strong><br>
@@ -697,7 +738,7 @@
         <strong>4. 上限クランプ「1.000」と再設定仕様</strong><br>
         <ul style="margin:6px 0 0; padding-left:20px;">
           <li>すべての能力乗算補正は <strong>1回掛けるごとに <code>1.000</code>（段階31=SSカンスト）で頭打ち</strong> になります。元からカンスト付近の選手はそれ以上伸びません。</li>
-          <li><strong>勝利プレミアム</strong> は「今回段階 − 前回段階（<code>0x0041ABC7</code>）」の差分が正のときだけ発動する構造になっています。</li>
+          <li><strong>勝利プレミアム</strong> は「今回段階 − 前回段階（<code>0x0041ABC7</code>）」の差分が正のときだけ発動する構造になっており。</li>
         </ul>
       </div>
     </div>

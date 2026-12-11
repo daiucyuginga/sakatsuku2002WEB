@@ -592,6 +592,65 @@
           <strong>合算 ±0%（×1.000）になる最低ラインの目安：</strong>
           Pos=SS(1.00) なら <strong>Side 17.3（段階17〜18）</strong>、Pos=24(0.75) なら <strong>Side 19.4（段階19〜20）</strong>、Pos=16(0.50) なら <strong>Side 21.4（段階21〜22）</strong>、Pos=0 なら <strong>Side 25.6（段階25〜26）</strong>。
         </p>
+        <div class="alert" style="margin-top:10px; font-size:12.5px;">
+          <strong>試合中AIでの追加参照はなし（サイド適性の方が圧倒的に重い）：</strong><br>
+          試合中AI（<code>0x0026F8E0</code> / <code>0x00265210</code>）でサイド適性（<code>28〜30</code>）やポジション適性（<code>31〜36</code>）が別途参照されて差を埋める挙動はありません。影響は試合前補正 <code>0x002665E0</code> のみであり、適性補正上は <strong>Pos=0＋Side=SS で <code>×1.077 (+7.7%)</code></strong>、逆に <strong>Pos=SS＋Side=0 で <code>×0.792 (-20.8%)</code></strong> と、サイド適性の重みが圧倒的です。
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>解説③：プレイスタイル理解（得意戦術 37〜43）の試合中挙動</h2>
+        <p style="margin:0 0 8px; font-size:13px;">
+          攻撃戦術5種（<code>37〜41</code>：<code>0x0026D1F8〜0x0026DCF0</code>）は、スタメン11人の戦術理解平均 <code>P (0.00〜1.00)</code> を用いて <strong>戦術評価スコア</strong> に直接倍率を掛けます。
+        </p>
+        <div class="formula">戦術倍率 = 1.0 + (P - 0.4) / 0.4 = 2.5 × P   （P=0.0→×0.0 / 0.4(段階12〜13)→×1.0 / 0.8→×2.0 / 1.0(SS)→×2.5）</div>
+        <table>
+          <thead><tr><th>戦術（項目ID）</th><th>一緒に比較される関連3能力 / 主な用途</th></tr></thead>
+          <tbody>
+            <tr><td><strong>ポストプレイ (37)</strong></td><td>ヘディング ＋ 競り合い ＋ キープ力<br><span style="font-size:12px; color:var(--muted);">※クロス後の選択（<code>0x0026C024</code>）でも <code>30 + 100×理解</code> でポスト落とし率に加算</span></td></tr>
+            <tr><td><strong>左/右サイドAT (38/39)</strong></td><td>ドリブラー(22) ＋ 走力 ＋ キック力</td></tr>
+            <tr><td><strong>中央突破 (40)</strong></td><td>ドリブル ＋ キック力 ＋ キープ力</td></tr>
+            <tr><td><strong>カウンター (41)</strong></td><td>走力 ＋ シュート ＋ ドリブル</td></tr>
+            <tr><td><strong>ゾーンプレス (42)</strong></td><td>プレス効果係数・スタミナ消費係数の算出（<code>0x00266BA0</code>）</td></tr>
+            <tr><td><strong>ラインDF (43) / システム (44〜51)</strong></td><td>試合中の戦術集計（<code>0x0025592C〜</code> / <code>0x00267308</code>）で参照</td></tr>
+          </tbody>
+        </table>
+        <p style="margin:8px 0 0; font-size:12px; color:var(--muted);">
+          ※後半28項目（<code>24〜51</code>）に含まれるため、大会グレード・キャプテン・ホーム・適性・勝利プレミアム適用後の値が使われます。
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>解説④：役割・行動傾向（19〜23：ストライカー〜パサー）の挙動</h2>
+        <p style="margin:0 0 8px; font-size:13px;">
+          <code>17〜23</code>（攻撃意欲〜パサー）は能力の「強さ」ではなく<strong>試合中AIの行動選択の重み（性格付け）</strong>であり、配置ポジション・サイド適性を含む<strong>試合前補正は一切掛かりません</strong>。
+        </p>
+        <table>
+          <thead><tr><th>参照箇所 / アドレス</th><th>項目・計算式と挙動</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>行動選択</strong><br><span class="mono">SelectAction (0x00269ABC〜)</span></td>
+              <td>ドリブラー(22)→ドリブル、パサー(23)→パス、ウインガー(21)→サイドでのパス/クロス、ストライカー(19)→シュート（<code>2.0×ストライカー / 距離</code>）の重み</td>
+            </tr>
+            <tr>
+              <td><strong>クロス後の選択</strong><br><span class="mono">SelectAfterCentering (0x0026BFF4)</span></td>
+              <td>ヘディングシュート比 <code>30 + 100×ストライカー(19)</code> vs ポスト落とし比 <code>30 + 100×ポストプレイ理解(37)</code></td>
+            </tr>
+            <tr>
+              <td><strong>パス vs 直接シュート</strong><br><span class="mono">0x00276BC0 (0x00276C18〜)</span></td>
+              <td>パス側 <code>0.33×パサー(23)×係数</code> vs シュート側 <code>0.5×(ストライカー(19)+攻撃意欲(17))</code></td>
+            </tr>
+            <tr>
+              <td><strong>オフザボール役割評価</strong><br><span class="mono">0x00241FC0 (0x00242280〜)</span></td>
+              <td><code>ウインガー(21)×2.0</code>、<code>ポストマン(20)×2.0</code>、<code>ドリブラー(22)×1.0</code>、<code>パサー(23)×1.0</code>、<code>ストライカー(19)×1.0</code> を加算</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="alert" style="margin-top:8px; font-size:12px;">
+          <strong>唯一の例外：</strong><code>ドリブラー(22)</code> のみ、左/右サイドアタック戦術スコアの関連3能力に含まれており、戦術の強さ側にも直接寄与します。
+        </div>
       </div>
     </div>
 
